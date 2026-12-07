@@ -367,6 +367,15 @@ int mtk_drm_gem_dumb_create(struct drm_file *file_priv, struct drm_device *dev,
 		return PTR_ERR(mtk_gem);
 
 	/*
+	 * The GEM funcs have no .mmap, so mmap of this buffer's PRIME dma-buf goes through drm_gem_prime_mmap()'s
+	 * fallback: the driver's fops->mmap at the object's fake offset. Create that offset now; otherwise it exists
+	 * only after DRM_IOCTL_MODE_MAP_DUMB and the dma-buf mmap fails with EINVAL (kpoc_charger's libshowlogo).
+	 */
+	ret = drm_gem_create_mmap_offset(&mtk_gem->base);
+	if (ret)
+		goto err_handle_create;
+
+	/*
 	 * allocate a id of idr table where the obj is registered
 	 * and handle has the id what user can see.
 	 */

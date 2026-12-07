@@ -189,3 +189,6 @@ sphinx_*/
 # Android Soong/Kati finder prune markers and Bazel template
 !.find-ignore
 !build/bazel_mgk_rules/kleaf/BUILD.ko
+
+# rs4/ build outputs
+/out/

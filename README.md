@@ -88,12 +88,35 @@ To generate the full vanilla `.config`:
 make -C kernel/itel/S666LN O=out/kernel ARCH=arm64 LLVM=1 LLVM_IAS=1 s666ln_defconfig
 ```
 
-### Full KMI-Gated Kernel & Modules (Kleaf)
+### Everything From This Repository (`rs4/`)
 
-The shipping `Image.gz`, `vmlinux.symvers`, signed `zram.ko` / `zsmalloc.ko`, and the 188
-`vendor_boot` + 97 `vendor_dlkm` modules are built with AOSP Kleaf (`//common:kernel_aarch64_dist`
-with `rs4_vanilla_defconfig`, and MediaTek `mgk_64_k612` `MODE=ack` against this tree) and
-imported into `device_itel_S666LN-kernel` (`seventeen`) after passing KMI symbol/CRC gating.
+The kernel **and all 285 vendor modules** that ship in
+[`device_itel_S666LN-kernel`](https://github.com/riza220201/device_itel_S666LN-kernel) (`seventeen`) build from this
+tree alone, plus public, pinned toolchain sources:
+
+```bash
+rs4/build-all.sh --work <dir> [--stock-imgsensor <RS4 stock 5.10 imgsensor_isp6s.ko>] [--jobs N]
+# -> <dir>/package/{prebuilt,modules/vendor_boot,modules/vendor_dlkm}, KMI-gated
+```
+
+| step | script | what |
+|---|---|---|
+| 1 | `rs4/fetch-workspace.sh` | AOSP Kleaf workspace (`kernel/manifest` `common-android16-6.12-lts`), every project pinned by `rs4/kleaf-workspace.xml`; this tree is linked in as `common` |
+| 2 | `rs4/fetch-neutron.sh` | Neutron clang `06092026` (sha256-pinned) + clang-r536225's libc++ and host runtimes + libclang 21 for Rust bindgen (Debian 13 packages, sha256-pinned) |
+| 3 | `rs4/build-kernel.sh` | `//common:kernel_aarch64` = `gki_defconfig` + `rs4_vanilla_defconfig` + brand → `Image.gz`, `vmlinux.symvers`, signed `zram.ko` / `zsmalloc.ko` |
+| 4 | `rs4/setup-modules-ws.sh` | MediaTek's module workspace: Kleaf `78aac6a9` + `rs4/kleaf-78aac6a9-mtk.patch`, ACK `1ad7be92b` + `rs4/kernel-6.12-gen5-lists.patch` (the GKI module lists MediaTek's rules expect), `bazel_common_rules` `9530bee`, `build.config` from `gen_build_config.py` |
+| 5 | `rs4/build-modules.sh` | `mgk_64_k612` `MODE=ack` against this kernel (618 modules) |
+| 6 | `rs4/assemble.sh` | the sets of `rs4/sets/` (strip `--strip-debug`), the camera graft, `modules.dep` / `.alias` / `.softdep` (depmod), `rs4/kmi-gate.py` |
+
+Checked against the package's `seventeen` binaries (Linux 6.12.119, PixelOS 17 Build 11): `kernel.config` and
+`vmlinux.symvers` byte-identical; 270 modules byte-identical; `imgsensor_isp6s.ko` byte-identical after the graft; 12
+in-tree modules identical except their `.BTF` (type ids relative to the base `vmlinux`, `CONFIG_MODULE_ALLOW_BTF_MISMATCH=y`);
+`zram.ko` / `zsmalloc.ko` identical except the signature, and `Image.gz` except build paths — each build signs with a
+fresh key, so those two modules always ship with the `Image.gz` of the same build.
+
+> **The one non-source input:** the RS4's `hi5022q` / `gc08a8` camera sensor routines have no released C source.
+> `--stock-imgsensor` grafts them from the stock 5.10 `imgsensor_isp6s.ko` (`rs4/patch-lts-camera.py`, needs
+> `pyelftools`); without it the source-built module ships and the RS4 cameras do not probe.
 
 ## License
 

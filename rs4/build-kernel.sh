@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# rs4/build-kernel.sh -- build the itel RS4 (S666LN) 6.12.119 vanilla kernel from THIS repository
+# rs4/build-kernel.sh -- build the itel RS4 (S666LN) 6.12 LTS vanilla kernel from THIS repository
 # (kernel_itel_S666LN, branch seventeen), with no other kernel source involved.
 #
 #   rs4/build-kernel.sh --ws <kleaf workspace> [--clang <dir>] [--jobs N] [--out <dir>] [--ref <vmlinux.symvers>]

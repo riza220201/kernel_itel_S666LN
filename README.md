@@ -1,10 +1,10 @@
 # kernel_itel_S666LN
 
-Linux **6.12.119 LTS** (`android16-6.12-lts`, `KMI_GENERATION=7`) kernel and MediaTek/device
+Linux **6.12.121 LTS** (`android16-6.12-lts`, `KMI_GENERATION=7`) kernel and MediaTek/device
 module sources for the **itel RS4 (`S666LN`, MediaTek Helio G99 / `MT6789`)**, branch
 **`seventeen`** (Android 17 / PixelOS 17).
 
-- **Default branch (`seventeen`):** `6.12.119-Ujang-X-Hinojoburi` vanilla GKI kernel tree
+- **Default branch (`seventeen`):** `6.12.121-Ujang-X-Hinojoburi` vanilla GKI kernel tree
   plus the complete MediaTek and RS4 6.12 out-of-tree module sources.
 - **Legacy branch (`lineage-20.0`):** `5.10.260` GKI source retained untouched for Android 16
   ROM trees.
@@ -14,11 +14,11 @@ modifications).
 
 ## Base Kernel & In-Tree Patches
 
-- **Upstream base:** Android Common Kernel `android16-6.12-lts` commit `2b5d34ceceb6`
-  (`Linux 6.12.119`, `KMI_GENERATION=7`).
+- **Upstream base:** Android Common Kernel `android16-6.12-lts` commit `b03f040d415b`
+  (`Linux 6.12.121`, `KMI_GENERATION=7`).
 - **Config:** `arch/arm64/configs/s666ln_defconfig` (`gki_defconfig` + `rs4_vanilla_defconfig`
   + `CONFIG_LOCALVERSION="-Ujang-X-Hinojoburi"`, non-LTO `CONFIG_LTO_NONE=y`).
-- **KMI-preserving in-tree patch set (10 patches):**
+- **KMI-preserving in-tree patch set (11 patches):**
   - GKI module export protection adjustment for vendor modules and Clang DWARF CRC fix for
     `net_ns_type_operations`.
   - **BORE 7.0.1r2** burst-oriented EEVDF scheduler (per-task state packed in `task_struct`
@@ -30,10 +30,16 @@ modifications).
   - **Kcompressd 0.5** (`CONFIG_KCOMPRESSD=y`) and **le9uo 1.15** (compiled in dormant).
   - **BBRv3** TCP congestion control (`CONFIG_DEFAULT_BBR=y`, default qdisc `fq`, CAKE and
     TTL/HL netfilter targets enabled).
+  - **FunctionFS** (`f_fs.c`): backport of mainline `2005aabe94ea` ("functionfs: use spinlock for
+    FFS_DEACTIVATED/FFS_CLOSING transitions"). 6.12.y carries `e5bf5ee26663`, which serializes
+    `ep0` opens on `ffs->mutex`; after a USB link reset, adbd's reopen then deadlocked in
+    `functionfs_unbind()` (no USB until reboot, no suspend, reboot hangs).
+- **Module fix:** `mediatek_drm_v1` creates the GEM mmap offset when a dumb buffer is made, so a dumb
+  buffer's PRIME dma-buf can be mmapped (the power-off charging screen maps its framebuffer that way).
 
 ## Out-of-Tree MediaTek & RS4 Module Sources
 
-Alongside the Linux 6.12.119 root tree, this branch includes the MediaTek `MT6789` and itel RS4
+Alongside the Linux 6.12.121 root tree, this branch includes the MediaTek `MT6789` and itel RS4
 6.12 module sources built via Kleaf (`mgk_64_k612`, `MODE=ack`):
 
 | Path | Contents |
@@ -41,7 +47,7 @@ Alongside the Linux 6.12.119 root tree, this branch includes the MediaTek `MT678
 | `kernel_device_modules-6.12/` | MediaTek `MT6789` 6.12 device modules and RS4 hardware ports |
 | `kernel_device_modules-6.12/kernel/configs/rs4_mt6789_overlay.config` | RS4 `MT6789` Kconfig overlay |
 | `vendor/mediatek/kernel_modules/` | MediaTek connectivity (WMT/WLAN/BT/GPS/FM), Mali GPU (`a16w_jm`), `mtkcam`, and `met_drv_v3` |
-| `build/bazel_mgk_rules/` | MediaTek Kleaf Bazel rules shimmed for ACK 6.12.119 (`ack` mode) |
+| `build/bazel_mgk_rules/` | MediaTek Kleaf Bazel rules shimmed for ACK 6.12 (`ack` mode) |
 
 Key RS4 hardware ports included in `kernel_device_modules-6.12/` and
 `vendor/mediatek/kernel_modules/`:
@@ -108,7 +114,8 @@ rs4/build-all.sh --work <dir> [--stock-imgsensor <RS4 stock 5.10 imgsensor_isp6s
 | 5 | `rs4/build-modules.sh` | `mgk_64_k612` `MODE=ack` against this kernel (618 modules) |
 | 6 | `rs4/assemble.sh` | the sets of `rs4/sets/` (strip `--strip-debug`), the camera graft, `modules.dep` / `.alias` / `.softdep` (depmod), `rs4/kmi-gate.py` |
 
-Checked against the package's `seventeen` binaries (Linux 6.12.119, PixelOS 17 Build 11): `kernel.config` and
+Checked (Linux 6.12.119) against the package's `seventeen` binaries of PixelOS 17 Build 11, which were built
+before this script existed: `kernel.config` and
 `vmlinux.symvers` byte-identical; 270 modules byte-identical; `imgsensor_isp6s.ko` byte-identical after the graft; 12
 in-tree modules identical except their `.BTF` (type ids relative to the base `vmlinux`, `CONFIG_MODULE_ALLOW_BTF_MISMATCH=y`);
 `zram.ko` / `zsmalloc.ko` identical except the signature, and `Image.gz` except build paths — each build signs with a

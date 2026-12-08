@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# rs4/fetch-neutron.sh -- assemble the compiler the released 6.12.119 kernels were built with, from public sources:
+# rs4/fetch-neutron.sh -- assemble the compiler the released 6.12 LTS kernels were built with, from public sources:
 #
 #   rs4/fetch-neutron.sh --kws <kleaf workspace (for clang-r536225)> --out <dir>
 #

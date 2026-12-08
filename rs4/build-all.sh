@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# rs4/build-all.sh -- everything in one go: the itel RS4 6.12.119 kernel + all 285 vendor_boot / vendor_dlkm modules,
+# rs4/build-all.sh -- everything in one go: the itel RS4 6.12 LTS kernel + all 285 vendor_boot / vendor_dlkm modules,
 # from this repository, into the device_itel_S666LN-kernel layout.
 #
 #   rs4/build-all.sh --work <dir> [--stock-imgsensor <RS4 stock 5.10 imgsensor_isp6s.ko>] [--python <python3 with pyelftools>] [--jobs N]

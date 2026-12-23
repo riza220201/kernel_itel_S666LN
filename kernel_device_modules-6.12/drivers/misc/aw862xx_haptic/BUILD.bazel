@@ -1,0 +1,27 @@
+# itel RS4 (S666LN): Awinic aw8622x LRA haptic driver (haptic_nv v1.7.0.1), stock module name aw862xx_haptic.ko.
+# Creates /sys/class/leds/vibrator_single, which the stock vibrator HAL needs (ro.vendor.tran.vibrator.option=single).
+# Transsion's published copy with their light-effect ("pdlc") fork undone: on 5.10 it compiles into the same code as
+# the stock aw862xx_haptic.ko (all 210 functions, log line numbers aside); this copy is ported to 6.12.
+load("//build/bazel_mgk_rules:mgk_ddk_ko.bzl", "define_mgk_ddk_ko")
+
+package(
+    default_visibility = [
+        "//visibility:public",
+    ],
+)
+
+define_mgk_ddk_ko(
+    name = "aw862xx_haptic",
+    srcs = [
+        "aw8624.c",
+        "aw862xx.c",
+        "haptic_nv.c",
+    ],
+    hdrs = glob(["*.h"]),
+    includes = ["."],
+    copts = [
+        "-Wno-missing-prototypes",
+        "-Wno-unused-variable",
+        "-Wno-unused-function",
+    ],
+)

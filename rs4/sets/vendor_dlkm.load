@@ -76,3 +76,5 @@ vtskin_temp.ko
 wifi_cooling.ko
 rs4_tee_sched.ko
 tran_fp_v2.ko
+pn553.ko
+aw862xx_haptic.ko

@@ -2,6 +2,7 @@ adapter_class.ko
 adsp.ko
 archcounter_timesync.ko
 audio_ipi.ko
+aw862xx_haptic.ko
 backlight_cooling.ko
 board_temp.ko
 bt_drv_connac1x.ko
@@ -71,6 +72,7 @@ mtk-vcodec-enc.ko
 mtk-vcu.ko
 mtk-vow.ko
 pmic_temp.ko
+pn553.ko
 powerhal_cpu_ctrl.ko
 rs4_rfc_ta.ko
 rs4_tee_sched.ko

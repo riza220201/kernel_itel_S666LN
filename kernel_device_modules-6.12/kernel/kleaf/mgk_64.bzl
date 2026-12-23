@@ -5010,6 +5010,8 @@ def _rs4_lts_adjust():
             "//kernel_device_modules-{}/drivers/tee/gud:rs4_tee_sched".format(kernel_version),
             "//kernel_device_modules-{}/drivers/input/fingerprint/tran_common_v2:tran_fp_v2".format(kernel_version),
             "//kernel_device_modules-{}/drivers/misc/mediatek/flashlight:flashlights-ocp81375".format(kernel_version),
+            "//kernel_device_modules-{}/drivers/nfc/nxp_pn553:pn553".format(kernel_version),
+            "//kernel_device_modules-{}/drivers/misc/aw862xx_haptic:aw862xx_haptic".format(kernel_version),
         ]
         for m in add:
             if m not in mgk_64_kleaf_device_modules:

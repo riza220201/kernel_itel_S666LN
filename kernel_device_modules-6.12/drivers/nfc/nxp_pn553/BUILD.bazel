@@ -1,0 +1,28 @@
+# itel RS4 (S666LN): NXP PN557 NFC controller, /dev/pn553 (stock module name pn553.ko).
+# NXP's nxpnfc driver (nfc.c + sn1xx.c + pn8xt.c) with itel's changes, rebuilt from source: on 5.10 it compiles into the
+# same code as the stock pn553.ko (all 33 functions); this copy is ported to 6.12 (one-argument probe, void remove,
+# no no_llseek).
+load("//build/bazel_mgk_rules:mgk_ddk_ko.bzl", "define_mgk_ddk_ko")
+
+package(
+    default_visibility = [
+        "//visibility:public",
+    ],
+)
+
+define_mgk_ddk_ko(
+    name = "pn553",
+    srcs = [
+        "nfc.c",
+        "sn1xx.c",
+        "pn8xt.c",
+    ],
+    hdrs = glob(["*.h"]),
+    includes = ["."],
+    copts = [
+        "-DNFC_PLATFORM=pn8xt",
+        "-Wno-missing-prototypes",
+        "-Wno-unused-variable",
+        "-Wno-unused-function",
+    ],
+)

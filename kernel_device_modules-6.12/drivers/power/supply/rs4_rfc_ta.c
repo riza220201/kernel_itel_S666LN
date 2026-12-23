@@ -10,6 +10,11 @@
  *   1. after BC1.2 says DCP, run the D+/D- handshake and remember whether an RFC adapter is there;
  *   2. talk to it: [reg, crc8] -> [data, crc8] for reads, [reg, len, data, crc8] for writes (CRC-8, polynomial 7);
  *   3. offer it to the PE5.0 algorithm as the adapter device "rfc_adapter" (the stock device tree's support_ta entry).
+ *
+ * The brick leaves RFC mode by itself when nobody talks to it for a while, e.g. after PE5.0 stopped on battery
+ * temperature (measured 2026-12-23: third thermal stop at 48 %, then "read 0xa8 failed: -6" for the rest of the charge,
+ * 5 V / 1.8 A). The D+/D- handshake brings it back without a replug (proven live with a one-shot test module), so a run
+ * of unanswered transfers drops the session and the handshake is repeated (rfc_redetect_work).
  */
 
 #include <linux/delay.h>
@@ -48,6 +53,10 @@
 #define RFC_MAX_DATA		8
 #define RFC_RETRY		5
 #define RFC_DETECT_RETRY	4
+#define RFC_LOST_FAILS		3	/* transfers in a row the adapter did not answer: it left RFC mode */
+#define RFC_REDETECT_MAX	5	/* re-handshakes per plug-in */
+#define RFC_REDETECT_DELAY_MS	1000
+#define RFC_REDETECT_RETRY_MS	10000
 
 /* safe output when fast charging ends: what a plain 5 V adapter gives */
 #define RFC_SAFE_MV		5300
@@ -62,9 +71,12 @@ struct rfc_ta {
 	struct power_supply *chg_psy;
 	struct notifier_block psy_nb;
 	struct work_struct detect_work;
+	struct delayed_work redetect_work;
 	struct wakeup_source *ws;
 	bool plugged;		/* a DCP is plugged in and was checked */
 	bool attached;		/* ... and it is an RFC adapter */
+	int io_fails;		/* transfers in a row without an answer (under io_lock) */
+	int redetects;		/* re-handshakes since plug-in */
 	u32 vta_step;
 	u32 ita_step;
 	u32 ita_gap_per_vstep;
@@ -149,6 +161,16 @@ static int rfc_io(struct rfc_ta *rt, u8 reg, u8 *data, u8 len, bool write)
 		udelay(20);
 	}
 	usleep_range(1000, 1100);
+	if (!ret) {
+		rt->io_fails = 0;
+	} else if (ret != -ENOTCONN && ++rt->io_fails >= RFC_LOST_FAILS) {
+		/* the brick is gone from D+/D- (still a DCP on VBUS): drop the session, redo the handshake */
+		rt->io_fails = 0;
+		WRITE_ONCE(rt->attached, false);
+		sc8548_rfc_reset(dvchg);
+		dev_warn(rt->dev, "adapter stopped answering (%d): session dropped, re-detecting\n", ret);
+		schedule_delayed_work(&rt->redetect_work, msecs_to_jiffies(RFC_REDETECT_DELAY_MS));
+	}
 	mutex_unlock(&rt->io_lock);
 	if (ret < 0)
 		dev_err_ratelimited(rt->dev, "%s 0x%02x failed: %d\n", write ? "write" : "read", reg, ret);
@@ -388,7 +410,9 @@ static void rfc_detect_work(struct work_struct *work)
 
 	if (!dcp) {
 		if (rt->plugged) {
-			rt->plugged = false;
+			WRITE_ONCE(rt->plugged, false);
+			cancel_delayed_work_sync(&rt->redetect_work);
+			rt->redetects = 0;
 			/* wait for a transfer in flight: it holds the SC8548's bus lock */
 			WRITE_ONCE(rt->attached, false);
 			mutex_lock(&rt->io_lock);
@@ -400,7 +424,8 @@ static void rfc_detect_work(struct work_struct *work)
 	}
 	if (rt->plugged)
 		return;
-	rt->plugged = true;
+	WRITE_ONCE(rt->plugged, true);
+	rt->redetects = 0;
 	if (rfc_pd_active())
 		return;
 
@@ -420,6 +445,50 @@ static void rfc_detect_work(struct work_struct *work)
 	__pm_relax(rt->ws);
 	if (rt->attached)
 		power_supply_changed(rt->chg_psy);	/* run the charging algorithm again, now with this adapter */
+}
+
+/* the session was lost while the brick stayed plugged in: repeat the plug-in handshake */
+static void rfc_redetect_work(struct work_struct *work)
+{
+	struct rfc_ta *rt = container_of(to_delayed_work(work), struct rfc_ta, redetect_work);
+	struct charger_device *dvchg = rfc_dvchg(rt);
+	u32 val;
+	int i, ret = -ENXIO;
+
+	if (!dvchg || !rt->chg_psy || !READ_ONCE(rt->plugged) || READ_ONCE(rt->attached))
+		return;
+	if (rfc_psy_get(rt->chg_psy, POWER_SUPPLY_PROP_TYPE) != POWER_SUPPLY_TYPE_USB_DCP || rfc_pd_active())
+		return;
+	if (rt->redetects >= RFC_REDETECT_MAX) {
+		dev_info(rt->dev, "re-detect: gave up after %d tries, replug for fast charging\n", rt->redetects);
+		return;
+	}
+	rt->redetects++;
+
+	__pm_stay_awake(rt->ws);
+	mutex_lock(&rt->io_lock);
+	for (i = 0; i < RFC_DETECT_RETRY && ret == -ENXIO; i++)
+		ret = sc8548_rfc_detect(dvchg);
+	rt->io_fails = 0;
+	mutex_unlock(&rt->io_lock);
+	if (!ret) {
+		WRITE_ONCE(rt->attached, true);
+		/* as at plug-in: the handshake alone is not proof, the adapter must answer with a valid CRC */
+		ret = rfc_read32(rt, RFC_REG_MIN_CAP, &val);
+		if (ret < 0 && READ_ONCE(rt->attached)) {
+			WRITE_ONCE(rt->attached, false);
+			mutex_lock(&rt->io_lock);
+			sc8548_rfc_reset(dvchg);
+			mutex_unlock(&rt->io_lock);
+		}
+	}
+	dev_info(rt->dev, "re-detect %d: %s\n", rt->redetects,
+		 READ_ONCE(rt->attached) ? "RFC adapter back" : "no answer");
+	__pm_relax(rt->ws);
+	if (READ_ONCE(rt->attached))
+		power_supply_changed(rt->chg_psy);	/* the charging algorithms run again with the adapter */
+	else
+		schedule_delayed_work(&rt->redetect_work, msecs_to_jiffies(RFC_REDETECT_RETRY_MS));
 }
 
 static int rfc_psy_notifier(struct notifier_block *nb, unsigned long event, void *data)
@@ -468,6 +537,7 @@ static int rfc_ta_probe(struct i2c_client *client)
 	rt->client = client;
 	mutex_init(&rt->io_lock);
 	INIT_WORK(&rt->detect_work, rfc_detect_work);
+	INIT_DELAYED_WORK(&rt->redetect_work, rfc_redetect_work);
 	rfc_parse_dt(rt);
 	i2c_set_clientdata(client, rt);
 
@@ -505,6 +575,7 @@ static void rfc_ta_shutdown(struct i2c_client *client)
 
 	power_supply_unreg_notifier(&rt->psy_nb);
 	cancel_work_sync(&rt->detect_work);
+	cancel_delayed_work_sync(&rt->redetect_work);
 	/* leave the brick at 5 V: the next boot stage expects a plain adapter */
 	if (READ_ONCE(rt->attached))
 		rfc_adapter_send_hardreset(rt->adapter);

@@ -1124,10 +1124,17 @@ static int pe50_stop(struct pe50_algo_info *info, struct pe50_stop_info *sinfo)
 	atomic_set(&data->stop_algo, 0);
 	alarm_cancel(&data->timer);
 
-	ret = pe50_enable_dvchg_charging(info, PE50_DVCHG_SLAVE, false);
-	if (ret < 0) {
-		PE50_ERR("disable slave dvchg fail(%d)\n", ret);
-		return ret;
+	/*
+	 * A board with one divider charger (the itel RS4: one SC8548) has no slave: disabling it returned -ENODEV and this
+	 * function stopped here, leaving the master enabled (primary_dvchg online = Android's "AC powered" after an unplug),
+	 * the switching charger and the STOP notification untouched.
+	 */
+	if (data->is_dvchg_exist[PE50_DVCHG_SLAVE]) {
+		ret = pe50_enable_dvchg_charging(info, PE50_DVCHG_SLAVE, false);
+		if (ret < 0) {
+			PE50_ERR("disable slave dvchg fail(%d)\n", ret);
+			return ret;
+		}
 	}
 	ret = pe50_set_dvchg_charging(info, false);
 	if (ret < 0) {
@@ -1204,10 +1211,13 @@ static int pe50_earily_restart(struct pe50_algo_info *info)
 	struct pe50_algo_data *data = info->data;
 	struct pe50_ta_auth_data *auth_data = &data->ta_auth_data;
 
-	ret = pe50_enable_dvchg_charging(info, PE50_DVCHG_SLAVE, false);
-	if (ret < 0) {
-		PE50_ERR("disable slave dvchg fail(%d)\n", ret);
-		return ret;
+	/* the single-divider restart: there may be no slave to disable (see pe50_stop) */
+	if (data->is_dvchg_exist[PE50_DVCHG_SLAVE]) {
+		ret = pe50_enable_dvchg_charging(info, PE50_DVCHG_SLAVE, false);
+		if (ret < 0) {
+			PE50_ERR("disable slave dvchg fail(%d)\n", ret);
+			return ret;
+		}
 	}
 	ret = pe50_enable_dvchg_charging(info, PE50_DVCHG_MASTER, false);
 	if (ret < 0) {

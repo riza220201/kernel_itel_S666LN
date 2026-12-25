@@ -524,6 +524,26 @@ bool pd_process_tx_failed_discard(struct pd_port *pd_port, uint8_t msg)
 	}
 #endif	/* CONFIG_USB_PD_DISCARD_AND_UNEXPECT_MSG */
 
+	/*
+	 * A status request collided with a message of the source, an Alert as a rule. Nothing was agreed on, so nothing has to be reset:
+	 * drop the request and let the caller ask again. The soft reset done before could collide as well and then ended in a hard
+	 * reset, in the middle of a PPS charge.
+	 */
+	switch (pd_port->pe_state_curr) {
+#if CONFIG_USB_PD_REV30_STATUS_REMOTE
+	case PE_SNK_GET_SOURCE_STATUS:
+#endif	/* CONFIG_USB_PD_REV30_STATUS_REMOTE */
+#if CONFIG_USB_PD_REV30_PPS_SINK
+	case PE_SNK_GET_PPS_STATUS:
+#endif	/* CONFIG_USB_PD_REV30_PPS_SINK */
+		PE_INFO("status request dropped\n");
+		pd_notify_tcp_event_buf_reset(pd_port, TCP_DPM_RET_DROP_DISCARD);
+		pe_transit_ready_state(pd_port);
+		return true;
+	default:
+		break;
+	}
+
 	pe_transit_soft_reset_state(pd_port);
 	return true;
 }

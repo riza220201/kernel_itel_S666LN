@@ -1160,6 +1160,9 @@ static int pe50_stop(struct pe50_algo_info *info, struct pe50_stop_info *sinfo)
 	mutex_unlock(&data->notify_lock);
 	if (do_reset) {
 		if (sinfo->hardreset_ta) {
+			/* a charge that ran for a minute was a good one: count from there */
+			if (ktime_ms_delta(ktime_get_boottime(), data->stime) > 60 * MSEC_PER_SEC)
+				data->ta_hardreset_cnt = 0;
 			data->ta_hardreset_cnt++;
 			pe50_hal_send_ta_hardreset(info->alg);
 		}

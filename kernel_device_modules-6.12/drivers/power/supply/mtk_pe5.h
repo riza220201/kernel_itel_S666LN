@@ -128,6 +128,7 @@ struct pe50_algo_data {
 	/* Algorithm */
 	bool inited;
 	bool ta_ready;
+	u32 ta_hardreset_cnt;		/* hard resets sent since the plug-in */
 	bool run_once;
 	bool is_swchg_en;
 	bool is_dvchg_en[PE50_DVCHG_MAX];
@@ -271,6 +272,7 @@ static inline int micro_to_milli(int val)
 	return (val < 0) ? -1 : div1000(val);
 }
 
+extern bool pe50_hal_is_pd_adapter(struct chg_alg_device *alg);
 extern int pe50_hal_get_ta_output(struct chg_alg_device *alg, int *mV, int *mA);
 extern int pe50_hal_get_ta_status(struct chg_alg_device *alg,
 				  struct pe50_ta_status *status);

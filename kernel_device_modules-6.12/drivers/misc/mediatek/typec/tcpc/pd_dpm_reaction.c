@@ -275,8 +275,13 @@ static uint8_t dpm_reaction_send_alert(struct pd_port *pd_port)
 
 #if CONFIG_USB_PD_DPM_AUTO_GET_STATUS
 
+/*
+ * ADO_ALERT_OPER_CHANGED is left out on purpose: a PPS source sends it each time it moves between constant voltage and constant
+ * current, up to 40 times a second while a fast charge ramps up. Nothing here uses the answer, and the Get_Status sent for each
+ * one collided with the next Alert, which ended in a soft reset.
+ */
 const uint32_t c_get_status_alert_type = ADO_ALERT_OCP|
-	ADO_ALERT_OTP|ADO_ALERT_OVP|ADO_ALERT_OPER_CHANGED|
+	ADO_ALERT_OTP|ADO_ALERT_OVP|
 	ADO_ALERT_SRC_IN_CHANGED;
 
 static inline uint8_t dpm_reaction_alert_status_changed(struct pd_port *pd_port)

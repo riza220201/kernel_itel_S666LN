@@ -65,6 +65,8 @@ int pe50_get_log_level(void)
 	 BIT(EVT_IBATOCP) | BIT(EVT_VOUTOVP) | BIT(EVT_VDROVP) | \
 	 BIT(EVT_IBUSUCP_FALL))
 
+/* Give up on an adapter after this many hard resets in one plug-in and leave it to the switching charger. */
+#define PE50_TA_HARDRESET_MAX	5
 #define PE50_RESET_NOTIFY \
 	(BIT(EVT_DETACH) | BIT(EVT_HARDRESET))
 
@@ -746,6 +748,18 @@ static inline int pe50_get_ita_lmt(struct pe50_algo_info *info)
 		 desc->tpcb_curlmt[data->tpcb_level],
 		 READ_ONCE(pe50_lcd_on) ? (int)desc->lcd_on_ita : 0, data->ita_pwr_lmt,
 		 data->input_current_limit);
+	/*
+	 * The thermal tables go below what a PPS source can regulate. Asked for 800 mA it gives 1 A, which looked like an over-current
+	 * and ended the charge with a hard reset. Stay at 1 A; the temperature stops still apply. A limit set from outside is not
+	 * raised: below 1 A it ends the fast charge and the switching charger takes over.
+	 */
+	if (pe50_hal_is_pd_adapter(info->alg) && ita < (int)desc->ita_cap_min) {
+		if (data->input_current_limit >= 0 &&
+		    data->input_current_limit < (int)desc->ita_cap_min)
+			ita = 0;
+		else
+			ita = desc->ita_cap_min;
+	}
 	mutex_unlock(&data->ext_lock);
 	return ita < 0 ? 0 : ita;
 }
@@ -1145,8 +1159,10 @@ static int pe50_stop(struct pe50_algo_info *info, struct pe50_stop_info *sinfo)
 	do_reset = !(data->notify & PE50_RESET_NOTIFY);
 	mutex_unlock(&data->notify_lock);
 	if (do_reset) {
-		if (sinfo->hardreset_ta)
+		if (sinfo->hardreset_ta) {
+			data->ta_hardreset_cnt++;
 			pe50_hal_send_ta_hardreset(info->alg);
+		}
 		else if (sinfo->reset_ta)
 			pe50_enable_ta_charging(info, false, PE50_VTA_INIT,
 						PE50_ITA_INIT);
@@ -3814,6 +3830,13 @@ static int pe50_is_algo_ready(struct chg_alg_device *alg)
 		goto out;
 	}
 
+	if (data->ta_hardreset_cnt >= PE50_TA_HARDRESET_MAX) {
+		PE50_INFO("%d hard resets, no more tries until the next plug-in\n",
+			  data->ta_hardreset_cnt);
+		ret = ALG_TA_NOT_SUPPORT;
+		goto out;
+	}
+
 	if (!pe50_is_ta_rdy(info)) {
 		ret = pe50_hal_is_adapter_ready(alg);
 		goto out;
@@ -3864,6 +3887,7 @@ static int pe50_plugout_reset(struct chg_alg_device *alg)
 	PE50_DBG("++\n");
 	if (!data->inited)
 		goto out;
+	data->ta_hardreset_cnt = 0;
 	ret = __pe50_plugout_reset(info, &sinfo);
 out:
 	mutex_unlock(&data->lock);

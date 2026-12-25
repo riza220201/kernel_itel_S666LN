@@ -2342,12 +2342,43 @@ int mtk_chg_enable_vbus_ovp(bool enable)
 }
 EXPORT_SYMBOL(mtk_chg_enable_vbus_ovp);
 
+/*
+ * After a plug-in or a hard reset the PD policy engine asks for the sink PDO of the device tree, 9 V here. The switching charger may
+ * only run below max_charger_voltage, and no algorithm is started while charging is off, so the phone stayed at 9 V and 0 mA until
+ * it was unplugged. Go back to 5 V; a fast-charge algorithm takes the voltage up again by itself (it raises the limit first).
+ */
+static bool mtk_chg_pd_back_to_5v(struct mtk_charger *info)
+{
+	struct adapter_device *pd = info->adapter_dev[PD];
+	struct adapter_power_cap cap = {0};
+	int type, i;
+
+	if (!pd || info->data.max_charger_voltage != info->data.max_charger_voltage_setting)
+		return false;
+	type = adapter_dev_get_property(pd, CAP_TYPE);
+	if (type != MTK_PD && type != MTK_PD_APDO)
+		return false;
+	if (adapter_dev_get_cap(pd, MTK_PD, &cap) != MTK_ADAPTER_OK)
+		return false;
+	for (i = 0; i < cap.nr; i++) {
+		if (cap.max_mv[i] != 5000)
+			continue;
+		chr_err("%s: ask for 5000 mV %d mA\n", __func__, cap.ma[i]);
+		return adapter_dev_set_cap(pd, MTK_PD, 5000, cap.ma[i]) == MTK_ADAPTER_OK;
+	}
+	return false;
+}
+
 /* return false if vbus is over max_charger_voltage */
 static bool mtk_chg_check_vbus(struct mtk_charger *info)
 {
 	int vchr = 0;
 
 	vchr = get_vbus(info) * 1000;
+	if (vchr > info->data.max_charger_voltage && mtk_chg_pd_back_to_5v(info)) {
+		msleep(100);
+		vchr = get_vbus(info) * 1000;
+	}
 	if (vchr > info->data.max_charger_voltage) {
 		chr_err("%s: vbus(%d mV) > %d mV\n", __func__, vchr / 1000,
 			info->data.max_charger_voltage / 1000);

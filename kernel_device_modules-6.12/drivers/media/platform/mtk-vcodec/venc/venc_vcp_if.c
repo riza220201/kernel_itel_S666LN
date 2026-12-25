@@ -1954,6 +1954,7 @@ int vcp_enc_set_param(struct venc_inst *inst,
 {
 	struct venc_ap_ipi_msg_set_param out;
 	bool has_lock_dvfs = false;
+	int i;
 
 	mtk_vcodec_debug(inst, "id %d ->", id);
 	if (sizeof(out) > SHARE_BUF_SIZE) {
@@ -2053,12 +2054,14 @@ int vcp_enc_set_param(struct venc_inst *inst,
 		out.data[0] = enc_param->highquality;
 		break;
 	case VENC_SET_PARAM_ADJUST_MAX_QP:
-		out.data_item = 1;
-		out.data[0] = enc_param->max_qp;
+		out.data_item = MTK_VENC_QP_BOUND_NUM;
+		for (i = 0; i < MTK_VENC_QP_BOUND_NUM; i++)
+			out.data[i] = enc_param->qp_bound[i].max;
 		break;
 	case VENC_SET_PARAM_ADJUST_MIN_QP:
-		out.data_item = 1;
-		out.data[0] = enc_param->min_qp;
+		out.data_item = MTK_VENC_QP_BOUND_NUM;
+		for (i = 0; i < MTK_VENC_QP_BOUND_NUM; i++)
+			out.data[i] = enc_param->qp_bound[i].min;
 		break;
 	case VENC_SET_PARAM_ADJUST_I_P_QP_DELTA:
 		out.data_item = 1;
@@ -2199,8 +2202,7 @@ static int venc_vcp_set_param(unsigned long handle,
 		inst->vsi->config.svp_mode = enc_prm->svp_mode;
 		inst->vsi->config.tsvc = enc_prm->tsvc;
 		inst->vsi->config.highquality = enc_prm->highquality;
-		inst->vsi->config.max_qp = enc_prm->max_qp;
-		inst->vsi->config.min_qp = enc_prm->min_qp;
+		memcpy(inst->vsi->config.qp_bound, enc_prm->qp_bound, sizeof(inst->vsi->config.qp_bound));
 		inst->vsi->config.i_p_qp_delta = enc_prm->ip_qpdelta;
 		inst->vsi->config.qp_control_mode = enc_prm->qp_control_mode;
 		inst->vsi->config.frame_level_qp = enc_prm->framelvl_qp;

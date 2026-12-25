@@ -518,12 +518,10 @@ struct venc_vcu_config {
 	__u32 svp_mode;
 	__u32 svp_is_hal_secure_handle;
 	__u32 tsvc;
-	__u32 max_qp;
-	__u32 min_qp;
+	struct mtk_venc_qp_bound qp_bound[MTK_VENC_QP_BOUND_NUM];
 	__u32 i_p_qp_delta;
 	__u32 qp_control_mode;
 	__u32 frame_level_qp;
-	__u32 reserved_hot60[4];
 	__s32 highquality;
 	__u32 dummynal;
 	__u32 slbc_addr;

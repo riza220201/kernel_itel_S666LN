@@ -3,6 +3,7 @@
  * Copyright (c) 2020 MediaTek Inc.
  */
 
+#include <linux/delay.h>
 #include "charger_class.h"
 #include "mtk_charger.h"
 #include "mtk_pe5.h"
@@ -88,12 +89,33 @@ static inline int to_chgclass_adc(enum pe50_adc_channel chan)
 	return -EOPNOTSUPP;
 }
 
-int pe50_hal_get_ta_output(struct chg_alg_device *alg, int *mV, int *mA)
+/*
+ * A single lost or refused PD message is normal (a source may put its own message in front of the answer), and the caller stops
+ * the fast charge and hard-resets the adapter on an error. Ask again before reporting one.
+ */
+#define PE50_TA_READ_TRIES	4
+#define PE50_TA_READ_GAP_MS	50
+
+/* The USB-PD PPS supply regulates its current limit down to 1 A only (iPpsCLMin). */
+bool pe50_hal_is_pd_adapter(struct chg_alg_device *alg)
 {
-	int ret;
 	struct pe50_hal *hal = chg_alg_dev_get_drv_hal_data(alg);
 
-	ret = adapter_dev_get_output(hal->adapter, mV, mA);
+	return hal->adapter && !strcmp(dev_name(&hal->adapter->dev), "pd_adapter");
+}
+
+int pe50_hal_get_ta_output(struct chg_alg_device *alg, int *mV, int *mA)
+{
+	int ret, i;
+	struct pe50_hal *hal = chg_alg_dev_get_drv_hal_data(alg);
+
+	for (i = 0; i < PE50_TA_READ_TRIES; i++) {
+		if (i)
+			msleep(PE50_TA_READ_GAP_MS);
+		ret = adapter_dev_get_output(hal->adapter, mV, mA);
+		if (ret == MTK_ADAPTER_OK || !pe50_hal_is_pd_adapter(alg))
+			break;
+	}
 	if (ret < 0)
 		return ret;
 	return (ret == MTK_ADAPTER_OK) ? 0 : -ret;
@@ -102,7 +124,7 @@ int pe50_hal_get_ta_output(struct chg_alg_device *alg, int *mV, int *mA)
 int pe50_hal_get_ta_status(struct chg_alg_device *alg,
 			   struct pe50_ta_status *status)
 {
-	int ret;
+	int ret, i;
 	struct pe50_hal *hal = chg_alg_dev_get_drv_hal_data(alg);
 	struct adapter_status _status;
 	_status.temperature = 0;
@@ -110,7 +132,13 @@ int pe50_hal_get_ta_status(struct chg_alg_device *alg,
 	_status.ovp = 0;
 	_status.otp = 0;
 
-	ret = adapter_dev_get_status(hal->adapter, &_status);
+	for (i = 0; i < PE50_TA_READ_TRIES; i++) {
+		if (i)
+			msleep(PE50_TA_READ_GAP_MS);
+		ret = adapter_dev_get_status(hal->adapter, &_status);
+		if (ret == MTK_ADAPTER_OK || !pe50_hal_is_pd_adapter(alg))
+			break;
+	}
 	if (ret < 0)
 		return ret;
 	if (ret != MTK_ADAPTER_OK)

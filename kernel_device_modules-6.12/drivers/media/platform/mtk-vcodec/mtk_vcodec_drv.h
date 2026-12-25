@@ -156,6 +156,17 @@ enum mtk_codec_type {
 	VDEC_VENC_MAX
 };
 
+/*
+ * The HOT 60 Pro+ userspace (Codec2 HAL, v3avpud) this device uses limits the QP per picture type: MAX_QP and MIN_QP are arrays of
+ * three (I, P, B), and the shared config holds three {max, min} pairs. With scalar controls the HAL's payload pointer was taken for
+ * the value: its low 32 bits, clamped to 51 in every second process, pinned H.264 at the worst quality.
+ */
+#define MTK_VENC_QP_BOUND_NUM	3
+struct mtk_venc_qp_bound {
+	__s32 max;
+	__s32 min;
+};
+
 /**
  * struct mtk_encode_param - General encoding parameters type
  */
@@ -410,8 +421,7 @@ struct mtk_enc_params {
 	unsigned int    tsvc;
 	unsigned int    nonrefpfreq;
 	int             highquality;
-	int             max_qp;
-	int             min_qp;
+	struct mtk_venc_qp_bound qp_bound[MTK_VENC_QP_BOUND_NUM];
 	int             framelvl_qp;
 	int             ip_qpdelta;
 	unsigned int	qp_control_mode;
@@ -510,8 +520,7 @@ struct venc_enc_param {
 	unsigned int tsvc;
 	unsigned int nonrefpfreq;
 	int highquality;
-	unsigned int max_qp;
-	unsigned int min_qp;
+	struct mtk_venc_qp_bound qp_bound[MTK_VENC_QP_BOUND_NUM];
 	unsigned int framelvl_qp;
 	unsigned int qp_control_mode;
 	unsigned int ip_qpdelta;

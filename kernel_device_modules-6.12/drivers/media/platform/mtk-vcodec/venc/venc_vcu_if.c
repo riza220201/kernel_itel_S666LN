@@ -507,6 +507,7 @@ int vcu_enc_set_param(struct venc_vcu_inst *vcu,
 					  struct venc_enc_param *enc_param)
 {
 	struct venc_ap_ipi_msg_set_param out;
+	int i;
 
 	mtk_vcodec_debug(vcu, "id %d ->", id);
 	if (sizeof(out) > SHARE_BUF_SIZE) {
@@ -605,12 +606,14 @@ int vcu_enc_set_param(struct venc_vcu_inst *vcu,
 		out.data[0] = enc_param->highquality;
 		break;
 	case VENC_SET_PARAM_ADJUST_MAX_QP:
-		out.data_item = 1;
-		out.data[0] = enc_param->max_qp;
+		out.data_item = MTK_VENC_QP_BOUND_NUM;
+		for (i = 0; i < MTK_VENC_QP_BOUND_NUM; i++)
+			out.data[i] = enc_param->qp_bound[i].max;
 		break;
 	case VENC_SET_PARAM_ADJUST_MIN_QP:
-		out.data_item = 1;
-		out.data[0] = enc_param->min_qp;
+		out.data_item = MTK_VENC_QP_BOUND_NUM;
+		for (i = 0; i < MTK_VENC_QP_BOUND_NUM; i++)
+			out.data[i] = enc_param->qp_bound[i].min;
 		break;
 	case VENC_SET_PARAM_ADJUST_I_P_QP_DELTA:
 		out.data_item = 1;

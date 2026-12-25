@@ -3198,6 +3198,28 @@ static char *dump_charger_type(int chg_type, int usb_type)
 	}
 }
 
+/*
+ * charger_init_algo() asks for each algorithm once. With a charger present at boot it can run a few ms before mtk_pep50 registers PE5.0,
+ * and there was no fast charging until the next boot. Keep looking for it.
+ */
+#define PE5_ALG_IDX	2	/* its place in charger_init_algo() */
+static void charger_late_init_pe5(struct mtk_charger *info)
+{
+	struct chg_alg_device *alg;
+
+	if (info->alg[PE5_ALG_IDX])
+		return;
+	alg = get_chg_alg_by_name("pe5");
+	if (!alg)
+		return;
+	chr_err("get pe5 success (late)\n");
+	alg->config = info->config;
+	alg->alg_id = PE5_ID;
+	chg_alg_init_algo(alg);
+	register_chg_alg_notifier(alg, &info->chg_alg_nb);
+	info->alg[PE5_ALG_IDX] = alg;
+}
+
 static int charger_routine_thread(void *arg)
 {
 	struct mtk_charger *info = arg;
@@ -3238,6 +3260,8 @@ static int charger_routine_thread(void *arg)
 				}
 			}
 		}
+
+		charger_late_init_pe5(info);
 
 		mutex_lock(&info->charger_lock);
 		spin_lock_irqsave(&info->slock, flags);

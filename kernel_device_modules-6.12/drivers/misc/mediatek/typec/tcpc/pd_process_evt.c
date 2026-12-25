@@ -396,9 +396,9 @@ static inline bool pd_process_unexpected_message(
 
 #if CONFIG_USB_PD_REV30_ALERT_REMOTE
 /*
- * A source may send an Alert while the sink waits for the answer to its own Get_Status or Get_PPS_Status. That is no protocol
- * error: note the alert and go on waiting. If the source dropped the request, SenderResponseTimer ends the wait. The soft reset
- * done before made PE5.0 give up on every PPS source that reports operating condition changes.
+ * A source may send an Alert while the sink waits for the answer to its own Get_Status, Get_PPS_Status or Request. That is no
+ * protocol error: note the alert and go on waiting. If the source dropped the message, SenderResponseTimer ends the wait. The soft
+ * reset done before made PE5.0 give up on every PPS source that reports operating condition changes.
  */
 static inline bool pd_process_alert_while_waiting(
 	struct pd_port *pd_port, struct pd_event *pd_event)
@@ -415,6 +415,7 @@ static inline bool pd_process_alert_while_waiting(
 #if CONFIG_USB_PD_REV30_PPS_SINK
 	case PE_SNK_GET_PPS_STATUS:
 #endif	/* CONFIG_USB_PD_REV30_PPS_SINK */
+	case PE_SNK_SELECT_CAPABILITY:
 		PE_INFO("alert while waiting\n");
 		pd_dpm_inform_alert(pd_port);
 		return true;
@@ -423,6 +424,31 @@ static inline bool pd_process_alert_while_waiting(
 	}
 }
 #endif	/* CONFIG_USB_PD_REV30_ALERT_REMOTE */
+
+/* A source may also announce its capabilities again instead of answering a status request: they have to be answered, not reset. */
+static inline bool pd_process_src_cap_while_waiting(
+	struct pd_port *pd_port, struct pd_event *pd_event)
+{
+	struct tcpc_device __maybe_unused *tcpc = pd_port->tcpc;
+
+	if (!pd_event_data_msg_match(pd_event, PD_DATA_SOURCE_CAP))
+		return false;
+
+	switch (pd_port->pe_state_curr) {
+#if CONFIG_USB_PD_REV30_STATUS_REMOTE
+	case PE_SNK_GET_SOURCE_STATUS:
+#endif	/* CONFIG_USB_PD_REV30_STATUS_REMOTE */
+#if CONFIG_USB_PD_REV30_PPS_SINK
+	case PE_SNK_GET_PPS_STATUS:
+#endif	/* CONFIG_USB_PD_REV30_PPS_SINK */
+		PE_INFO("src_cap while waiting\n");
+		pd_notify_tcp_event_buf_reset(pd_port, TCP_DPM_RET_DROP_UNEXPECTED);
+		PE_TRANSIT_STATE(pd_port, PE_SNK_EVALUATE_CAPABILITY);
+		return true;
+	default:
+		return false;
+	}
+}
 
 bool pd_process_protocol_error(
 	struct pd_port *pd_port, struct pd_event *pd_event)
@@ -446,6 +472,9 @@ bool pd_process_protocol_error(
 		PE_INFO("Ignore Event during HReset\n");
 		goto out;
 	}
+
+	if (pd_process_src_cap_while_waiting(pd_port, pd_event))
+		return true;
 
 #if CONFIG_USB_PD_REV30_ALERT_REMOTE
 	if (pd_process_alert_while_waiting(pd_port, pd_event))

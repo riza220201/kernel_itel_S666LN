@@ -166,6 +166,36 @@ static bool pd_process_ctrl_msg_wait_reject(struct pd_port *pd_port)
 	return true;
 }
 
+/*
+ * A Request or Soft_Reset of the sink that collided with a message of the source (an Alert as a rule) was not received: send it again.
+ * Going on to the next reset level at once turned one collision into a hard reset, with VBUS off, in the middle of a charge.
+ */
+#define PD_TX_RESEND_MAX	3
+#define PD_TX_RESEND_WINDOW_MS	200
+
+static bool pd_process_tx_resend(struct pd_port *pd_port)
+{
+	static ktime_t first;
+	static uint8_t cnt;
+	struct tcpc_device __maybe_unused *tcpc = pd_port->tcpc;
+
+	if (pd_port->pe_state_curr != PE_SNK_SELECT_CAPABILITY &&
+	    pd_port->pe_state_curr != PE_SNK_SEND_SOFT_RESET)
+		return false;
+
+	if (ktime_ms_delta(ktime_get(), first) > PD_TX_RESEND_WINDOW_MS) {
+		first = ktime_get();
+		cnt = 0;
+	}
+	if (cnt >= PD_TX_RESEND_MAX)
+		return false;
+
+	cnt++;
+	PE_INFO("collision, send again (%d)\n", cnt);
+	PE_TRANSIT_STATE(pd_port, pd_port->pe_state_curr);
+	return true;
+}
+
 static bool pd_process_tx_msg(struct pd_port *pd_port, uint8_t msg)
 {
 #if CONFIG_USB_PD_DISCARD_AND_UNEXPECT_MSG
@@ -518,6 +548,9 @@ static bool pd_process_hw_msg_tx_failed_discard(
 		return true;
 	}
 #endif	/* CONFIG_USB_PD_RENEGOTIATION_COUNTER */
+
+	if (pd_process_tx_resend(pd_port))
+		return true;
 
 	if (pd_process_tx_msg(pd_port, pd_event->msg))
 		return true;

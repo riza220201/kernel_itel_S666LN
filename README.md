@@ -71,6 +71,10 @@ Every shipped module is built from the sources in this tree. The last exception,
 `gc08a8_mipi_raw` (front) sensor drivers, is source as well since 2026-12-29: `imgsensor/src/rs4/`, with their origin and the
 comparison against the stock module in its `PROVENANCE`.
 
+The device trees are source too: `kernel_device_modules-6.12/arch/arm64/boot/dts/mediatek/s666ln/` holds the base tree
+(MediaTek's `mt6789.dts` with the RS4's changes) and the board overlay (`dtbo`), which itel never published and which was turned
+back into source from the stock image. `rs4/build-dtb.sh` compiles both; its `PROVENANCE` has the checks.
+
 Each out-of-tree subdirectory (`kernel_device_modules-6.12/`, `vendor/`, `build/`) carries an
 empty `.find-ignore` marker so Android's Soong/Kati finder ignores legacy MediaTek `Android.mk`
 files while keeping the Linux 6.12 root visible to `generated_kernel_includes`.
@@ -100,7 +104,7 @@ tree alone, plus public, pinned toolchain sources:
 
 ```bash
 rs4/build-all.sh --work <dir> [--jobs N]
-# -> <dir>/package/{prebuilt,modules/vendor_boot,modules/vendor_dlkm}, KMI-gated
+# -> <dir>/package/{prebuilt,dtb,dtbo.img,modules/vendor_boot,modules/vendor_dlkm}, KMI-gated
 ```
 
 | step | script | what |
@@ -110,7 +114,8 @@ rs4/build-all.sh --work <dir> [--jobs N]
 | 3 | `rs4/build-kernel.sh` | `//common:kernel_aarch64` = `gki_defconfig` + `rs4_vanilla_defconfig` + brand → `Image.gz`, `vmlinux.symvers`, signed `zram.ko` / `zsmalloc.ko` |
 | 4 | `rs4/setup-modules-ws.sh` | MediaTek's module workspace: Kleaf `78aac6a9` + `rs4/kleaf-78aac6a9-mtk.patch`, ACK `1ad7be92b` + `rs4/kernel-6.12-gen5-lists.patch` (the GKI module lists MediaTek's rules expect), `bazel_common_rules` `9530bee`, `build.config` from `gen_build_config.py` |
 | 5 | `rs4/build-modules.sh` | `mgk_64_k612` `MODE=ack` against this kernel (621 modules), with the same Neutron clang as the kernel (`--clang`) |
-| 6 | `rs4/assemble.sh` | the sets of `rs4/sets/` (strip `--strip-debug`), `modules.dep` / `.alias` / `.softdep` (depmod), `rs4/kmi-gate.py` |
+| 6 | `rs4/build-dtb.sh` | `dtb/mt6789.dtb` and `dtbo.img` from `mediatek/s666ln/*.dts` (run by step 7; `--ref` compares with another package) |
+| 7 | `rs4/assemble.sh` | the sets of `rs4/sets/` (strip `--strip-debug`), `modules.dep` / `.alias` / `.softdep` (depmod), `rs4/kmi-gate.py` |
 
 Checked (Linux 6.12.119) against the package's `seventeen` binaries of PixelOS 17 Build 11, which were built
 before this script existed: `kernel.config` and

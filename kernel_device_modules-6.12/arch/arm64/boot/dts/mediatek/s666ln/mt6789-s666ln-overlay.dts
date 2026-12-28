@@ -1,0 +1,3393 @@
+// SPDX-License-Identifier: GPL-2.0
+/*
+ * itel RS4 (S666LN), board overlay (dtbo) for the 6.12 kernel, on top of mt6789-s666ln.dts.
+ *
+ * itel publishes no source for it: this is the stock firmware's overlay (rev 28, 251212V1661) turned back into source.
+ * The image keeps all labels and references, so the names are the original ones; comments are lost. Changes for 6.12:
+ *   - no nodes for mtk_chrdet, tc30 and hvdcp20: the 6.12 base tree has none of the three
+ *   - usb_type_c@4e is "richtek,rt1711h" (5.10: "mediatek,usb_type_c"), the 6.12 driver's name for this register set
+ *   - extcon_usb has its vbus-supply: the 5.10 driver looked the regulator up by name
+ * See PROVENANCE.
+ */
+/dts-v1/;
+/plugin/;
+#include <dt-bindings/pinctrl/mt6789-pinfunc.h>
+
+&pio {
+	camera_pins_cam0_rst_0: cam0@0 {
+		pins_cmd_dat {
+			pinmux = <PINMUX_GPIO18__FUNC_GPIO18>;
+			slew-rate = <1>;
+			output-low;
+		};
+	};
+
+	camera_pins_cam0_rst_1: cam0@1 {
+		pins_cmd_dat {
+			pinmux = <PINMUX_GPIO18__FUNC_GPIO18>;
+			slew-rate = <1>;
+			output-high;
+		};
+	};
+
+	camera_pins_cam1_rst_0: cam1@0 {
+		pins_cmd_dat {
+			pinmux = <PINMUX_GPIO16__FUNC_GPIO16>;
+			slew-rate = <1>;
+			output-low;
+		};
+	};
+
+	camera_pins_cam1_rst_1: cam1@1 {
+		pins_cmd_dat {
+			pinmux = <PINMUX_GPIO16__FUNC_GPIO16>;
+			slew-rate = <1>;
+			output-high;
+		};
+	};
+
+	camera_pins_cam0_mclk_off: camera_pins_cam0_mclk_off {
+		pins_cmd_dat {
+			pinmux = <PINMUX_GPIO127__FUNC_GPIO127>;
+			drive-strength = <1>;
+		};
+	};
+
+	camera_pins_cam0_mclk_2ma: camera_pins_cam0_mclk_2ma {
+		pins_cmd_dat {
+			pinmux = <PINMUX_GPIO127__FUNC_CMMCLK1>;
+			drive-strength = <0>;
+		};
+	};
+
+	camera_pins_cam0_mclk_4ma: camera_pins_cam0_mclk_4ma {
+		pins_cmd_dat {
+			pinmux = <PINMUX_GPIO127__FUNC_CMMCLK1>;
+			drive-strength = <1>;
+		};
+	};
+
+	camera_pins_cam0_mclk_6ma: camera_pins_cam0_mclk_6ma {
+		pins_cmd_dat {
+			pinmux = <PINMUX_GPIO127__FUNC_CMMCLK1>;
+			drive-strength = <2>;
+		};
+	};
+
+	camera_pins_cam0_mclk_8ma: camera_pins_cam0_mclk_8ma {
+		pins_cmd_dat {
+			pinmux = <PINMUX_GPIO127__FUNC_CMMCLK1>;
+			drive-strength = <3>;
+		};
+	};
+
+	camera_pins_cam1_mclk_off: camera_pins_cam1_mclk_off {
+		pins_cmd_dat {
+			pinmux = <PINMUX_GPIO126__FUNC_GPIO126>;
+			drive-strength = <1>;
+		};
+	};
+
+	camera_pins_cam1_mclk_2ma: camera_pins_cam1_mclk_2ma {
+		pins_cmd_dat {
+			pinmux = <PINMUX_GPIO126__FUNC_CMMCLK0>;
+			drive-strength = <0>;
+		};
+	};
+
+	camera_pins_cam1_mclk_4ma: camera_pins_cam1_mclk_4ma {
+		pins_cmd_dat {
+			pinmux = <PINMUX_GPIO126__FUNC_CMMCLK0>;
+			drive-strength = <1>;
+		};
+	};
+
+	camera_pins_cam1_mclk_6ma: camera_pins_cam1_mclk_6ma {
+		pins_cmd_dat {
+			pinmux = <PINMUX_GPIO126__FUNC_CMMCLK0>;
+			drive-strength = <2>;
+		};
+	};
+
+	camera_pins_cam1_mclk_8ma: camera_pins_cam1_mclk_8ma {
+		pins_cmd_dat {
+			pinmux = <PINMUX_GPIO126__FUNC_CMMCLK0>;
+			drive-strength = <3>;
+		};
+	};
+
+	camera_pins_cam2_mclk_off: camera_pins_cam2_mclk_off {
+		pins_cmd_dat {
+			pinmux = <PINMUX_GPIO129__FUNC_GPIO129>;
+			drive-strength = <1>;
+		};
+	};
+
+	camera_pins_cam2_mclk_2ma: camera_pins_cam2_mclk_2ma {
+		pins_cmd_dat {
+			pinmux = <PINMUX_GPIO129__FUNC_CMMCLK3>;
+			drive-strength = <0>;
+		};
+	};
+
+	camera_pins_cam2_mclk_4ma: camera_pins_cam2_mclk_4ma {
+		pins_cmd_dat {
+			pinmux = <PINMUX_GPIO129__FUNC_CMMCLK3>;
+			drive-strength = <1>;
+		};
+	};
+
+	camera_pins_cam2_mclk_6ma: camera_pins_cam2_mclk_6ma {
+		pins_cmd_dat {
+			pinmux = <PINMUX_GPIO129__FUNC_CMMCLK3>;
+			drive-strength = <2>;
+		};
+	};
+
+	camera_pins_cam2_mclk_8ma: camera_pins_cam2_mclk_8ma {
+		pins_cmd_dat {
+			pinmux = <PINMUX_GPIO129__FUNC_CMMCLK3>;
+			drive-strength = <3>;
+		};
+	};
+
+	camera_pins_cam0_vcamio_0: cam0@vcamio0 {
+		pins_cmd_dat {
+			pinmux = <PINMUX_GPIO51__FUNC_GPIO51>;
+			slew-rate = <1>;
+			output-low;
+		};
+	};
+
+	camera_pins_cam0_vcamio_1: cam0@vcamio1 {
+		pins_cmd_dat {
+			pinmux = <PINMUX_GPIO51__FUNC_GPIO51>;
+			slew-rate = <1>;
+			output-high;
+		};
+	};
+
+	camera_pins_cam1_vcamio_0: cam1@vcamio0 {
+		pins_cmd_dat {
+			pinmux = <PINMUX_GPIO51__FUNC_GPIO51>;
+			slew-rate = <1>;
+			output-low;
+		};
+	};
+
+	camera_pins_cam1_vcamio_1: cam1@vcamio1 {
+		pins_cmd_dat {
+			pinmux = <PINMUX_GPIO51__FUNC_GPIO51>;
+			slew-rate = <1>;
+			output-high;
+		};
+	};
+
+	camera_pins_cam0_vcama_0: cam0@vcama0 {
+		pins_cmd_dat {
+			pinmux = <PINMUX_GPIO151__FUNC_GPIO151>;
+			slew-rate = <1>;
+			output-low;
+		};
+	};
+
+	camera_pins_cam0_vcama_1: cam0@vcama1 {
+		pins_cmd_dat {
+			pinmux = <PINMUX_GPIO151__FUNC_GPIO151>;
+			slew-rate = <1>;
+			output-high;
+		};
+	};
+
+	camera_pins_cam1_vcama_0: cam1@vcama0 {
+		pins_cmd_dat {
+			pinmux = <PINMUX_GPIO154__FUNC_GPIO154>;
+			slew-rate = <1>;
+			output-low;
+		};
+	};
+
+	camera_pins_cam1_vcama_1: cam1@vcama1 {
+		pins_cmd_dat {
+			pinmux = <PINMUX_GPIO154__FUNC_GPIO154>;
+			slew-rate = <1>;
+			output-high;
+		};
+	};
+
+	camera_pins_cam2_vcama_0: cam2@vcama0 {
+		pins_cmd_dat {
+			pinmux = <PINMUX_GPIO154__FUNC_GPIO154>;
+			slew-rate = <1>;
+			output-low;
+		};
+	};
+
+	camera_pins_cam2_vcama_1: cam2@vcama1 {
+		pins_cmd_dat {
+			pinmux = <PINMUX_GPIO154__FUNC_GPIO154>;
+			slew-rate = <1>;
+			output-high;
+		};
+	};
+
+	camera_pins_cam0_vcamd_0: cam0@vcamd0 {
+		pins_cmd_dat {
+			pinmux = <PINMUX_GPIO153__FUNC_GPIO153>;
+			slew-rate = <1>;
+			output-low;
+		};
+	};
+
+	camera_pins_cam0_vcamd_1: cam0@vcamd1 {
+		pins_cmd_dat {
+			pinmux = <PINMUX_GPIO153__FUNC_GPIO153>;
+			slew-rate = <1>;
+			output-high;
+		};
+	};
+
+	camera_pins_cam1_vcamd_0: cam1@vcamd0 {
+		pins_cmd_dat {
+			pinmux = <PINMUX_GPIO3__FUNC_GPIO3>;
+			slew-rate = <1>;
+			output-low;
+		};
+	};
+
+	camera_pins_cam1_vcamd_1: cam1@vcamd1 {
+		pins_cmd_dat {
+			pinmux = <PINMUX_GPIO3__FUNC_GPIO3>;
+			slew-rate = <1>;
+			output-high;
+		};
+	};
+
+	camera_pins_default: camdefault {
+	};
+};
+
+&kd_camera_hw1 {
+	pinctrl-names = "default", "cam0_rst0", "cam0_rst1", "cam1_rst0", "cam1_rst1", "cam0_ldo_vcamio_0", "cam0_ldo_vcamio_1", "cam1_ldo_vcamio_0", "cam1_ldo_vcamio_1", "cam0_ldo_vcama_0", "cam0_ldo_vcama_1", "cam1_ldo_vcama_0", "cam1_ldo_vcama_1", "cam2_ldo_vcama_0", "cam2_ldo_vcama_1", "cam0_ldo_vcamd_0", "cam0_ldo_vcamd_1", "cam1_ldo_vcamd_0", "cam1_ldo_vcamd_1", "cam0_mclk_off", "cam0_mclk_2mA", "cam0_mclk_4mA", "cam0_mclk_6mA", "cam0_mclk_8mA", "cam1_mclk_off", "cam1_mclk_2mA", "cam1_mclk_4mA", "cam1_mclk_6mA", "cam1_mclk_8mA", "cam2_mclk_off", "cam2_mclk_2mA", "cam2_mclk_4mA", "cam2_mclk_6mA", "cam2_mclk_8mA";
+	pinctrl-0 = <&camera_pins_default>;
+	pinctrl-1 = <&camera_pins_cam0_rst_0>;
+	pinctrl-2 = <&camera_pins_cam0_rst_1>;
+	pinctrl-3 = <&camera_pins_cam1_rst_0>;
+	pinctrl-4 = <&camera_pins_cam1_rst_1>;
+	pinctrl-5 = <&camera_pins_cam0_vcamio_0>;
+	pinctrl-6 = <&camera_pins_cam0_vcamio_1>;
+	pinctrl-7 = <&camera_pins_cam1_vcamio_0>;
+	pinctrl-8 = <&camera_pins_cam1_vcamio_1>;
+	pinctrl-9 = <&camera_pins_cam0_vcama_0>;
+	pinctrl-10 = <&camera_pins_cam0_vcama_1>;
+	pinctrl-11 = <&camera_pins_cam1_vcama_0>;
+	pinctrl-12 = <&camera_pins_cam1_vcama_1>;
+	pinctrl-13 = <&camera_pins_cam2_vcama_0>;
+	pinctrl-14 = <&camera_pins_cam2_vcama_1>;
+	pinctrl-15 = <&camera_pins_cam0_vcamd_0>;
+	pinctrl-16 = <&camera_pins_cam0_vcamd_1>;
+	pinctrl-17 = <&camera_pins_cam1_vcamd_0>;
+	pinctrl-18 = <&camera_pins_cam1_vcamd_1>;
+	pinctrl-19 = <&camera_pins_cam0_mclk_off>;
+	pinctrl-20 = <&camera_pins_cam0_mclk_2ma>;
+	pinctrl-21 = <&camera_pins_cam0_mclk_4ma>;
+	pinctrl-22 = <&camera_pins_cam0_mclk_6ma>;
+	pinctrl-23 = <&camera_pins_cam0_mclk_8ma>;
+	pinctrl-24 = <&camera_pins_cam1_mclk_off>;
+	pinctrl-25 = <&camera_pins_cam1_mclk_2ma>;
+	pinctrl-26 = <&camera_pins_cam1_mclk_4ma>;
+	pinctrl-27 = <&camera_pins_cam1_mclk_6ma>;
+	pinctrl-28 = <&camera_pins_cam1_mclk_8ma>;
+	pinctrl-29 = <&camera_pins_cam2_mclk_off>;
+	pinctrl-30 = <&camera_pins_cam2_mclk_2ma>;
+	pinctrl-31 = <&camera_pins_cam2_mclk_4ma>;
+	pinctrl-32 = <&camera_pins_cam2_mclk_6ma>;
+	pinctrl-33 = <&camera_pins_cam2_mclk_8ma>;
+	cam0_pin_mclk = "mclk";
+	cam0_pin_rst = "gpio";
+	cam0_pin_vcama = "gpio";
+	cam0_pin_vcamio = "gpio";
+	cam0_pin_vcamd = "gpio";
+	cam1_pin_mclk = "mclk";
+	cam1_pin_rst = "gpio";
+	cam1_pin_vcama = "gpio";
+	cam1_pin_vcamio = "gpio";
+	cam1_pin_vcamd = "gpio";
+	cam2_pin_mclk = "mclk";
+	cam2_pin_rst = "gpio";
+	cam2_pin_vcama = "gpio";
+	cam0_enable_sensor = "hi5022q_mipi_raw s5kjn1_mipi_raw";
+	cam1_enable_sensor = "gc08a8_mipi_raw";
+	cam2_enable_sensor = "fake_serial_yuv";
+	camera_input_gpio = <&pio 53 0>;
+	status = "okay";
+};
+
+&i2c2 {
+	status = "okay";
+	clock-frequency = <1000000>;
+	#address-cells = <1>;
+	#size-cells = <0>;
+
+	mtk_camera_eeprom0: camera_eeprom0@50 {
+		compatible = "mediatek,camera_eeprom";
+		reg = <0x50>;
+		status = "okay";
+	};
+
+	camera_main_mtk: camera_main@1a {
+		compatible = "mediatek,camera_main";
+		#thermal-sensor-cells = <0>;
+		reg = <0x2a>;
+		status = "okay";
+	};
+
+	mtk_camera_eeprom1: camera_eeprom1@51 {
+		compatible = "mediatek,camera_eeprom";
+		reg = <0x51>;
+		status = "okay";
+	};
+
+	camera_main_af_mtk: camera_main_af@72 {
+		compatible = "mediatek,camera_main_af";
+		reg = <0x72>;
+		status = "okay";
+	};
+};
+
+&i2c8 {
+	status = "okay";
+	clock-frequency = <400000>;
+	#address-cells = <1>;
+	#size-cells = <0>;
+
+	camera_sub_mtk: camera_sub@1a {
+		compatible = "mediatek,camera_sub";
+		#thermal-sensor-cells = <0>;
+		reg = <0x1a>;
+		status = "okay";
+	};
+
+	mtk_camera_eeprom2: camera_eeprom2@51 {
+		compatible = "mediatek,camera_eeprom";
+		reg = <0x51>;
+		status = "okay";
+	};
+
+	camera_main_two_mtk: camera_main_two@10 {
+		compatible = "mediatek,camera_main_two";
+		#thermal-sensor-cells = <0>;
+		reg = <0x10>;
+		status = "okay";
+	};
+};
+
+&i2c5 {
+	status = "okay";
+	clock-frequency = <400000>;
+	#address-cells = <1>;
+	#size-cells = <0>;
+
+	strobe_main_mtk: strobe_main@63 {
+		compatible = "mediatek,strobe_main";
+		reg = <0x63>;
+		status = "okay";
+	};
+};
+
+&pio {
+	flashlights_ocp81375_pins_default: ocp81375default {
+	};
+
+	flashlights_ocp81375_pins_hwen_high: ocp81375hwen_high {
+		pins_cmd_dat {
+			pinmux = <PINMUX_GPIO157__FUNC_GPIO157>;
+			slew-rate = <1>;
+			output-high;
+		};
+	};
+
+	flashlights_ocp81375_pins_hwen_low: ocp81375hwen_low {
+		pins_cmd_dat {
+			pinmux = <PINMUX_GPIO157__FUNC_GPIO157>;
+			slew-rate = <1>;
+			output-low;
+		};
+	};
+};
+
+&odm {
+	flashlights_ocp81375: flashlights_ocp81375 {
+		compatible = "mediatek,flashlights_ocp81375";
+		pinctrl-names = "ocp81375default", "ocp81375hwen_high", "ocp81375hwen_low";
+		pinctrl-0 = <&flashlights_ocp81375_pins_default>;
+		pinctrl-1 = <&flashlights_ocp81375_pins_hwen_high>;
+		pinctrl-2 = <&flashlights_ocp81375_pins_hwen_low>;
+		status = "okay";
+	};
+
+	flashlights_aw36515: flashlights_aw36515 {
+		compatible = "mediatek,flashlights_aw36515";
+		status = "okay";
+	};
+};
+
+&pio {
+	cam0_ldo_vcamaf_default: cam0vcamafdefault {
+	};
+
+	cam0_ldo_vcamaf_high: cam0_ldo_vcamaf_1 {
+		pins_cmd_dat {
+			pinmux = <PINMUX_GPIO43__FUNC_GPIO43>;
+			slew-rate = <1>;
+			output-high;
+		};
+	};
+
+	cam0_ldo_vcamaf_low: cam0_ldo_vcamaf_0 {
+		pins_cmd_dat {
+			pinmux = <PINMUX_GPIO43__FUNC_GPIO43>;
+			slew-rate = <1>;
+			output-low;
+		};
+	};
+};
+
+&camera_af_hw_node {
+	pinctrl-names = "cam0vcamafdefault", "camaf_m1_gpio_on", "camaf_m1_gpio_off";
+	pinctrl-0 = <&cam0_ldo_vcamaf_default>;
+	pinctrl-1 = <&cam0_ldo_vcamaf_high>;
+	pinctrl-2 = <&cam0_ldo_vcamaf_low>;
+	status = "okay";
+};
+
+&thermal_zones {
+	camera_main: camera_main {
+		polling-delay = <1000>;
+		polling-delay-passive = <0>;
+		thermal-sensors = <&camera_main_mtk>;
+	};
+
+	camera_sub: camera_sub {
+		polling-delay = <1000>;
+		polling-delay-passive = <0>;
+		thermal-sensors = <&camera_sub_mtk>;
+	};
+
+	camera_main_two: camera_main_two {
+		polling-delay = <1000>;
+		polling-delay-passive = <0>;
+		thermal-sensors = <&camera_main_two_mtk>;
+	};
+};
+
+&chosen {
+};
+
+&i2c5 {
+	i2c_lcd_bias@3e {
+		compatible = "mediatek,i2c_lcd_bias";
+		reg = <0x3e>;
+		status = "okay";
+	};
+};
+
+&mtk_leds {
+	compatible = "mediatek,disp-leds";
+
+	backlight {
+		led_mode = <4>;
+		gate_enable = <1>;
+		pwm_config = <0 1 0 0 0>;
+		max-brightness = <4095>;
+		max-hw-brightness = <4095>;
+	};
+};
+
+&regulator_vibrator {
+	compatible = "regulator-vibrator";
+	label = "vibrator";
+	min-volt = <3000000>;
+	max-volt = <3200000>;
+	vib-supply = <&mt6358_vibr_reg>;
+};
+
+&odm {
+	led6: led@6 {
+		compatible = "mediatek,lcd-backlight";
+		led_mode = <5>;
+		data = <1>;
+		pwm_config = <0 1 0 0 0>;
+	};
+
+	tran_audio: tran_audio {
+		compatible = "tran_audio,audio";
+		extamp_gpio = <&pio 151 0>;
+		dual_speaker_gpio = <&pio 10 0>;
+		extamp_mode = <2>;
+		extamp_speech_mode = <2>;
+		receiver_mode = <6>;
+		extamp_fm_mode = <6>;
+		extamp_fm_dual_mode = <1>;
+	};
+
+	fingerprint: fingerprint {
+		compatible = "tran_fp";
+		interrupt-parent = <&pio>;
+		interrupts = <13 1 13 0>;
+		debounce = <13 0>;
+		pinctrl-names = "tran_fp_default", "tran_fp_pin_irq", "tran_fp_irq_pull_down", "tran_fp_reset_high", "tran_fp_reset_low";
+		pinctrl-0 = <&fingerprint_default>;
+		pinctrl-1 = <&fingerprint_eint>;
+		pinctrl-2 = <&fingerprint_eint_pull_down>;
+		pinctrl-3 = <&fingerprint_rst_one>;
+		pinctrl-4 = <&fingerprint_rst_zero>;
+		status = "okay";
+	};
+};
+
+&i2c0 {
+	awinic_haptic@58 {
+		compatible = "awinic,haptic_nv";
+		reg = <0x58>;
+		aw862xx_i2c_addr = <88>;
+		reset-gpio = <&pio 155 0>;
+		irq-gpio = <&pio 8 0>;
+		aw8622x_vib_lk_f0_cali = <0>;
+		aw8622x_vib_mode = <0>;
+		aw8622x_vib_f0_pre = <2350>;
+		aw8622x_vib_f0_cali_percen = <7>;
+		aw8622x_vib_cont_drv1_lvl = <127>;
+		aw8622x_vib_cont_drv2_lvl = <135>;
+		aw8622x_vib_cont_brk_time = <9>;
+		aw8622x_vib_cont_tset = <6>;
+		aw8622x_vib_cont_bemf_set = <2>;
+		aw8622x_vib_cont_drv_width = <68>;
+		aw8622x_vib_cont_wait_num = <6>;
+		aw8622x_vib_cont_brk_gain = <8>;
+		aw8622x_vib_cont_drv1_time = <4>;
+		aw8622x_vib_cont_drv2_time = <20>;
+		aw8622x_vib_cont_track_margin = <18>;
+		aw8622x_vib_sine_array = <5 178 255 239>;
+		aw8622x_vib_d2s_gain = <7>;
+		aw8622x_vib_prctmode = <45 62 63>;
+		aw8622x_vib_trig_config = <1 0 1 1 1 2 0 1
+				0 0 1 0 2 0 1 0
+				0 1 0 2 0>;
+		aw8622x_vib_duration_time = <30 60 90>;
+		aw8622x_vib_is_enabled_auto_brk;
+		status = "okay";
+	};
+};
+
+&spi1 {
+	fingerprint@0 {
+		compatible = "tran_fp";
+		reg = <0x0>;
+		spi-max-frequency = <27000000>;
+		interrupt-parent = <&pio>;
+		interrupts = <13 1 13 0>;
+		debounce = <13 0>;
+		irq-gpio = <13>;
+		irq-gpio-std = <&pio 13 0>;
+		reset-gpio = <6>;
+		reset-gpio-std = <&pio 6 0>;
+		tran,gpio_pwr = <65>;
+		tran,gpio_pwr-std = <&pio 65 0>;
+		goodix;
+		chipone;
+		pinctrl-names = "tran_fp_default", "tran_fp_pin_irq", "tran_fp_irq_pull_down", "tran_fp_reset_high", "tran_fp_reset_low", "tran_fp_spi_default";
+		pinctrl-0 = <&fingerprint_default>;
+		pinctrl-1 = <&fingerprint_eint>;
+		pinctrl-2 = <&fingerprint_eint_pull_down>;
+		pinctrl-3 = <&fingerprint_rst_one>;
+		pinctrl-4 = <&fingerprint_rst_zero>;
+		pinctrl-5 = <&fingerprint_spi_default>;
+		status = "okay";
+	};
+};
+
+&pio {
+	fingerprint_default: fingerprint_default {
+	};
+
+	fingerprint_eint: gpio13_eint {
+		pins_cmd_dat {
+			pinmux = <PINMUX_GPIO13__FUNC_GPIO13>;
+			slew-rate = <0>;
+			bias-disable;
+		};
+	};
+
+	fingerprint_eint_pull_down: gpio13_eint_pull_down {
+		pins_cmd_dat {
+			pinmux = <PINMUX_GPIO13__FUNC_GPIO13>;
+			slew-rate = <0>;
+			bias-pull-down = <0>;
+			output-low;
+		};
+	};
+
+	fingerprint_rst_one: rst_out_one {
+		pins_cmd_dat {
+			pinmux = <PINMUX_GPIO6__FUNC_GPIO6>;
+			slew-rate = <1>;
+			bias-disable;
+			output-high;
+		};
+	};
+
+	fingerprint_rst_zero: rst_out_zero {
+		pins_cmd_dat {
+			pinmux = <PINMUX_GPIO6__FUNC_GPIO6>;
+			slew-rate = <1>;
+			bias-disable;
+			output-low;
+		};
+	};
+
+	fingerprint_spi_default: spimode_default {
+		pins_cmd_dat {
+			pinmux = <PINMUX_GPIO34__FUNC_SPI1_CLK>,
+				<PINMUX_GPIO35__FUNC_SPI1_CSB>,
+				<PINMUX_GPIO36__FUNC_SPI1_MO>,
+				<PINMUX_GPIO37__FUNC_SPI1_MI>;
+		};
+	};
+};
+
+&pio {
+	mtkfb_pins_lcm_reset0: lcm_rst_out0_gpio {
+		pins_cmd_dat {
+			pinmux = <PINMUX_GPIO85__FUNC_GPIO85>;
+			slew-rate = <1>;
+			output-low;
+		};
+	};
+
+	mtkfb_pins_lcm_reset1: lcm_rst_out1_gpio {
+		pins_cmd_dat {
+			pinmux = <PINMUX_GPIO85__FUNC_GPIO85>;
+			slew-rate = <1>;
+			output-high;
+		};
+	};
+
+	mtkfb_pins_lcd_bias_enp0: lcd_bias_enp0_gpio {
+		pins_cmd_dat {
+			pinmux = <PINMUX_GPIO55__FUNC_GPIO55>;
+			slew-rate = <1>;
+			output-low;
+		};
+	};
+
+	mtkfb_pins_lcd_bias_enp1: lcd_bias_enp1_gpio {
+		pins_cmd_dat {
+			pinmux = <PINMUX_GPIO55__FUNC_GPIO55>;
+			slew-rate = <1>;
+			output-high;
+		};
+	};
+
+	mtkfb_pins_lcd_bias_enn0: lcd_bias_enn0_gpio {
+		pins_cmd_dat {
+			pinmux = <PINMUX_GPIO54__FUNC_GPIO54>;
+			slew-rate = <1>;
+			output-low;
+		};
+	};
+
+	mtkfb_pins_lcd_bias_enn1: lcd_bias_enn1_gpio {
+		pins_cmd_dat {
+			pinmux = <PINMUX_GPIO54__FUNC_GPIO54>;
+			slew-rate = <1>;
+			output-high;
+		};
+	};
+
+	mtkfb_pins_lcm_dsi_te: lcm_dsi_te {
+		pins_cmd_dat {
+			pinmux = <PINMUX_GPIO83__FUNC_DSI_TE>;
+		};
+	};
+
+	mtkfb_pins_default: dispdefault {
+	};
+};
+
+&mtkfb {
+	pinctrl-names = "dispdefault", "lcm_rst_out0_gpio", "lcm_rst_out1_gpio", "lcd_bias_enp0_gpio", "lcd_bias_enp1_gpio", "lcd_bias_enn0_gpio", "lcd_bias_enn1_gpio";
+	pinctrl-0 = <&mtkfb_pins_default>;
+	pinctrl-1 = <&mtkfb_pins_lcm_reset0>;
+	pinctrl-2 = <&mtkfb_pins_lcm_reset1>;
+	pinctrl-3 = <&mtkfb_pins_lcd_bias_enp0>;
+	pinctrl-4 = <&mtkfb_pins_lcd_bias_enp1>;
+	pinctrl-5 = <&mtkfb_pins_lcd_bias_enn0>;
+	pinctrl-6 = <&mtkfb_pins_lcd_bias_enn1>;
+	status = "okay";
+};
+
+&dispsys_config {
+	pinctrl-names = "lcm_rst_out1_gpio", "lcm_rst_out0_gpio", "mode_te_te";
+	pinctrl-0 = <&mtkfb_pins_lcm_reset1>;
+	pinctrl-1 = <&mtkfb_pins_lcm_reset0>;
+	pinctrl-2 = <&mtkfb_pins_lcm_dsi_te>;
+	status = "okay";
+};
+
+&dsi0 {
+	status = "okay";
+	#address-cells = <1>;
+	#size-cells = <0>;
+
+	panel1@0 {
+		compatible = "ft8057s,hdp,dsi,vdo,dpt,ctc,120hz,s666ln";
+		reg = <0x0>;
+		reset-gpios = <&pio 85 0>;
+		bias-gpios = <&pio 55 0>, <&pio 54 0>;
+		pinctrl-names = "default";
+
+		port {
+			panel_in1: endpoint {
+				remote-endpoint = <&dsi_out>;
+			};
+		};
+	};
+
+	panel2@0 {
+		compatible = "td4160,hdp,dsi,vdo,lce,hkc,120hz,s666ln";
+		reg = <0x1>;
+		reset-gpios = <&pio 85 0>;
+		bias-gpios = <&pio 55 0>, <&pio 54 0>;
+		pinctrl-names = "default";
+
+		port {
+			panel_in2: endpoint {
+				remote-endpoint = <&dsi_out>;
+			};
+		};
+	};
+
+	ports {
+		port {
+			dsi_out: endpoint {
+				remote-endpoint = <&panel_in1>;
+			};
+		};
+	};
+};
+
+&pio {
+	gps_pins_default: gps_default {
+	};
+
+	gps_l1_lna_pins_ol: gps_l1_lna@0 {
+		pins_cmd_dat {
+			pinmux = <PINMUX_GPIO25__FUNC_GPIO25>;
+			output-low;
+		};
+	};
+
+	gps_l1_lna_pins_dsp_ctrl: gps_l1_lna@1 {
+		pins_cmd_dat {
+			pinmux = <PINMUX_GPIO25__FUNC_GPS_L1_ELNA_EN>;
+		};
+	};
+
+	gps_l1_lna_pins_oh: gps_l1_lna@2 {
+		pins_cmd_dat {
+			pinmux = <PINMUX_GPIO25__FUNC_GPIO25>;
+			output-high;
+		};
+	};
+
+	gps_l5_lna_pins_ol: gps_l5_lna@0 {
+		pins_cmd_dat {
+			pinmux = <PINMUX_GPIO26__FUNC_GPIO26>;
+			output-low;
+		};
+	};
+
+	gps_l5_lna_pins_dsp_ctrl: gps_l5_lna@1 {
+		pins_cmd_dat {
+			pinmux = <PINMUX_GPIO26__FUNC_GPS_L5_ELNA_EN>;
+		};
+	};
+
+	gps_l5_lna_pins_oh: gps_l5_lna@2 {
+		pins_cmd_dat {
+			pinmux = <PINMUX_GPIO26__FUNC_GPIO26>;
+			output-high;
+		};
+	};
+
+	fmgpio_pins_1: fmgpio@3 {
+		pins_cmd_dat {
+			pinmux = <PINMUX_GPIO155__FUNC_GPIO155>;
+			slew-rate = <1>;
+			output-high;
+		};
+	};
+
+	fmgpio_pins_0: fmgpio@4 {
+		pins_cmd_dat {
+			pinmux = <PINMUX_GPIO155__FUNC_GPIO155>;
+			slew-rate = <1>;
+			output-low;
+		};
+	};
+};
+
+&gps {
+	pinctrl-names = "default", "gps_l1_lna_disable", "gps_l1_lna_dsp_ctrl", "gps_l1_lna_enable", "gps_l5_lna_disable", "gps_l5_lna_dsp_ctrl", "gps_l5_lna_enable", "fm_gpio_func_1", "fm_gpio_func_0";
+	pinctrl-0 = <&gps_pins_default>;
+	pinctrl-1 = <&gps_l1_lna_pins_ol>;
+	pinctrl-2 = <&gps_l1_lna_pins_dsp_ctrl>;
+	pinctrl-3 = <&gps_l1_lna_pins_oh>;
+	pinctrl-4 = <&gps_l5_lna_pins_ol>;
+	pinctrl-5 = <&gps_l5_lna_pins_dsp_ctrl>;
+	pinctrl-6 = <&gps_l5_lna_pins_oh>;
+	pinctrl-7 = <&fmgpio_pins_1>;
+	pinctrl-8 = <&fmgpio_pins_0>;
+	status = "okay";
+};
+
+&pio {
+	fmradio: fmradio {
+		compatible = "mediatek,fmradio";
+		#address-cells = <2>;
+		#size-cells = <2>;
+		status = "okay";
+	};
+};
+
+&i2c3 {
+	status = "okay";
+
+	nfc_nxp@28 {
+		compatible = "nxp,pn544";
+		reg = <0x28>;
+		nxp,pn544-irq = <&pio 1 0>;
+		nxp,pn544-ven = <&pio 44 0>;
+		nxp,pn544-fw-dwnld = <&pio 10 0>;
+	};
+
+	irq_nfc: irq_nfc {
+		compatible = "mediatek,irq_nfc-eint";
+		interrupt-parent = <&pio>;
+		interrupts = <1 4>;
+		status = "okay";
+	};
+};
+
+&i2c6 {
+	spk: speaker_amp@5c {
+		compatible = "richtek,rt5512";
+		#sound-dai-cells = <0>;
+		reg = <0x5c>;
+		status = "okay";
+		sound-name-prefix = "Left";
+	};
+};
+
+&i2c4 {
+	fs15xx_pa@34 {
+		compatible = "foursemi,fs15xx";
+		reg = <0x34>;
+		status = "okay";
+	};
+};
+
+&i2c7 {
+	fs15xx_pa@35 {
+		compatible = "foursemi,fs15xx";
+		reg = <0x35>;
+		status = "okay";
+	};
+};
+
+&sound {
+	mediatek,spk-i2s = <3 0>;
+
+	mediatek,speaker-codec {
+		sound-dai = <&spk>;
+	};
+};
+
+&touch {
+	supplier-num = <2>;
+	supplier-vendor-0 = "DPT";
+	supplier-0 = "ft8057s_hdp_dsi_vdo_dpt_ctc_120hz_s666ln, focaltech, ft8057s";
+	supplier-resolution-0 = <8>;
+	supplier-vendor-1 = "LCE";
+	supplier-1 = "td4160_hdp_dsi_vdo_lce_hkc_120hz_s666ln, omnivision, td4160";
+	supplier-resolution-1 = <8>;
+};
+
+&spi0 {
+	tran_touch: touch@0 {
+		compatible = "focaltech,fts", "omnivision,tcm-spi";
+		reg = <0x0>;
+		spi-max-frequency = <8000000>;
+		status = "okay";
+		touch,irq-gpio = <&pio 9 0>;
+		touch,reset-gpio = <&pio 152 0>;
+		focaltech,irq-gpio = <&pio 9 0>;
+		focaltech,reset-gpio = <&pio 152 0>;
+		focaltech,max-touch-number = <5>;
+		focaltech,display-coords = <0 0 5759 12895>;
+		focaltech,fw-three-in-one = <1>;
+		omnivision,irq-gpio = <&pio 9 0>;
+		omnivision,reset-gpio = <&pio 152 0>;
+		omnivision,irq-on-state = <0>;
+		omnivision,power-delay-ms = <200>;
+		omnivision,reset-on-state = <0>;
+		omnivision,reset-active-ms = <20>;
+		omnivision,reset-delay-ms = <200>;
+		omnivision,byte-delay-us = <0>;
+		omnivision,ubl-max-freq = <8000000>;
+		omnivision,ubl-byte-delay-us = <20>;
+		omnivision,spi-mode = <3>;
+		omnivision,block-delay-us = <0>;
+		pt7_hi_limits_row_01 = <38>;
+		pt7_hi_limits_cols_01 = <38>;
+		pt7_hi_limits_01 = <1500 1500 1500 1500 1500 1500 1500 1500
+				1500 1500 1500 1500 1500 1500 1500 1500
+				1500 1500 1500 1500 1500 1500 1500 1500
+				1500 1500 1500 1500 1500 1500 1500 1500
+				1500 1500 1500 1500 1500 1500 1500 1500
+				1500 1500 1500 1500 1500 1500 1500 1500
+				1500 1500 1500 1500 1500 1500 1500 1500
+				1500 1500 1500 1500 1500 1500 1500 1500
+				1500 1500 1500 1500 1500 1500 1500 1500
+				1500 1500 1500 1500 1500 1500 1500 1500
+				1500 1500 1500 1500 1500 1500 1500 1500
+				1500 1500 1500 1500 1500 1500 1500 1500
+				1500 1500 1500 1500 1500 1500 1500 1500
+				1500 1500 1500 1500 1500 1500 1500 1500
+				1500 1500 1500 1500 1500 1500 1500 1500
+				1500 1500 1500 1500 1500 1500 1500 1500
+				1500 1500 1500 1500 1500 1500 1500 1500
+				1500 1500 1500 1500 1500 1500 1500 1500
+				1500 1500 1500 1500 1500 1500 1500 1500
+				1500 1500 1500 1500 1500 1500 1500 1500
+				1500 1500 1500 1500 1500 1500 1500 1500
+				1500 1500 1500 1500 1500 1500 1500 1500
+				1500 1500 1500 1500 1500 1500 1500 1500
+				1500 1500 1500 1500 1500 1500 1500 1500
+				1500 1500 1500 1500 1500 1500 1500 1500
+				1500 1500 1500 1500 1500 1500 1500 1500
+				1500 1500 1500 1500 1500 1500 1500 1500
+				1500 1500 1500 1500 1500 1500 1500 1500
+				1500 1500 1500 1500 1500 1500 1500 1500
+				1500 1500 1500 1500 1500 1500 1500 1500
+				1500 1500 1500 1500 1500 1500 1500 1500
+				1500 1500 1500 1500 1500 1500 1500 1500
+				1500 1500 1500 1500 1500 1500 1500 1500
+				1500 1500 1500 1500 1500 1500 1500 1500
+				1500 1500 1500 1500 1500 1500 1500 1500
+				1500 1500 1500 1500 1500 1500 1500 1500
+				1500 1500 1500 1500 1500 1500 1500 1500
+				1500 1500 1500 1500 1500 1500 1500 1500
+				1500 1500 1500 1500 1500 1500 1500 1500
+				1500 1500 1500 1500 1500 1500 1500 1500
+				1500 1500 1500 1500 1500 1500 1500 1500
+				1500 1500 1500 1500 1500 1500 1500 1500
+				1500 1500 1500 1500 1500 1500 1500 1500
+				1500 1500 1500 1500 1500 1500 1500 1500
+				1500 1500 1500 1500 1500 1500 1500 1500
+				1500 1500 1500 1500 1500 1500 1500 1500
+				1500 1500 1500 1500 1500 1500 1500 1500
+				1500 1500 1500 1500 1500 1500 1500 1500
+				1500 1500 1500 1500 1500 1500 1500 1500
+				1500 1500 1500 1500 1500 1500 1500 1500
+				1500 1500 1500 1500 1500 1500 1500 1500
+				1500 1500 1500 1500 1500 1500 1500 1500
+				1500 1500 1500 1500 1500 1500 1500 1500
+				1500 1500 1500 1500 1500 1500 1500 1500
+				1500 1500 1500 1500 1500 1500 1500 1500
+				1500 1500 1500 1500 1500 1500 1500 1500
+				1500 1500 1500 1500 1500 1500 1500 1500
+				1500 1500 1500 1500 1500 1500 1500 1500
+				1500 1500 1500 1500 1500 1500 1500 1500
+				1500 1500 1500 1500 1500 1500 1500 1500
+				1500 1500 1500 1500 1500 1500 1500 1500
+				1500 1500 1500 1500 1500 1500 1500 1500
+				1500 1500 1500 1500 1500 1500 1500 1500
+				1500 1500 1500 1500 1500 1500 1500 1500
+				1500 1500 1500 1500 1500 1500 1500 1500
+				1500 1500 1500 1500 1500 1500 1500 1500
+				1500 1500 1500 1500 1500 1500 1500 1500
+				1500 1500 1500 1500 1500 1500 1500 1500
+				1500 1500 1500 1500 1500 1500 1500 1500
+				1500 1500 1500 1500 1500 1500 1500 1500
+				1500 1500 1500 1500 1500 1500 1500 1500
+				1500 1500 1500 1500 1500 1500 1500 1500
+				1500 1500 1500 1500 1500 1500 1500 1500
+				1500 1500 1500 1500 1500 1500 1500 1500
+				1500 1500 1500 1500 1500 1500 1500 1500
+				1500 1500 1500 1500 1500 1500 1500 1500
+				1500 1500 1500 1500 1500 1500 1500 1500
+				1500 1500 1500 1500 1500 1500 1500 1500
+				1500 1500 1500 1500 1500 1500 1500 1500
+				1500 1500 1500 1500 1500 1500 1500 1500
+				1500 1500 1500 1500 1500 1500 1500 1500
+				1500 1500 1500 1500 1500 1500 1500 1500
+				1500 1500 1500 1500 1500 1500 1500 1500
+				1500 1500 1500 1500 1500 1500 1500 1500
+				1500 1500 1500 1500 1500 1500 1500 1500
+				1500 1500 1500 1500 1500 1500 1500 1500
+				1500 1500 1500 1500 1500 1500 1500 1500
+				1500 1500 1500 1500 1500 1500 1500 1500
+				1500 1500 1500 1500 1500 1500 1500 1500
+				1500 1500 1500 1500 1500 1500 1500 1500
+				1500 1500 1500 1500 1500 1500 1500 1500
+				1500 1500 1500 1500 1500 1500 1500 1500
+				1500 1500 1500 1500 1500 1500 1500 1500
+				1500 1500 1500 1500 1500 1500 1500 1500
+				1500 1500 1500 1500 1500 1500 1500 1500
+				1500 1500 1500 1500 1500 1500 1500 1500
+				1500 1500 1500 1500 1500 1500 1500 1500
+				1500 1500 1500 1500 1500 1500 1500 1500
+				1500 1500 1500 1500 1500 1500 1500 1500
+				1500 1500 1500 1500 1500 1500 1500 1500
+				1500 1500 1500 1500 1500 1500 1500 1500
+				1500 1500 1500 1500 1500 1500 1500 1500
+				1500 1500 1500 1500 1500 1500 1500 1500
+				1500 1500 1500 1500 1500 1500 1500 1500
+				1500 1500 1500 1500 1500 1500 1500 1500
+				1500 1500 1500 1500 1500 1500 1500 1500
+				1500 1500 1500 1500 1500 1500 1500 1500
+				1500 1500 1500 1500 1500 1500 1500 1500
+				1500 1500 1500 1500 1500 1500 1500 1500
+				1500 1500 1500 1500 1500 1500 1500 1500
+				1500 1500 1500 1500 1500 1500 1500 1500
+				1500 1500 1500 1500 1500 1500 1500 1500
+				1500 1500 1500 1500 1500 1500 1500 1500
+				1500 1500 1500 1500 1500 1500 1500 1500
+				1500 1500 1500 1500 1500 1500 1500 1500
+				1500 1500 1500 1500 1500 1500 1500 1500
+				1500 1500 1500 1500 1500 1500 1500 1500
+				1500 1500 1500 1500 1500 1500 1500 1500
+				1500 1500 1500 1500 1500 1500 1500 1500
+				1500 1500 1500 1500 1500 1500 1500 1500
+				1500 1500 1500 1500 1500 1500 1500 1500
+				1500 1500 1500 1500 1500 1500 1500 1500
+				1500 1500 1500 1500 1500 1500 1500 1500
+				1500 1500 1500 1500 1500 1500 1500 1500
+				1500 1500 1500 1500 1500 1500 1500 1500
+				1500 1500 1500 1500 1500 1500 1500 1500
+				1500 1500 1500 1500 1500 1500 1500 1500
+				1500 1500 1500 1500 1500 1500 1500 1500
+				1500 1500 1500 1500 1500 1500 1500 1500
+				1500 1500 1500 1500 1500 1500 1500 1500
+				1500 1500 1500 1500 1500 1500 1500 1500
+				1500 1500 1500 1500 1500 1500 1500 1500
+				1500 1500 1500 1500 1500 1500 1500 1500
+				1500 1500 1500 1500 1500 1500 1500 1500
+				1500 1500 1500 1500 1500 1500 1500 1500
+				1500 1500 1500 1500 1500 1500 1500 1500
+				1500 1500 1500 1500 1500 1500 1500 1500
+				1500 1500 1500 1500 1500 1500 1500 1500
+				1500 1500 1500 1500 1500 1500 1500 1500
+				1500 1500 1500 1500 1500 1500 1500 1500
+				1500 1500 1500 1500 1500 1500 1500 1500
+				1500 1500 1500 1500 1500 1500 1500 1500
+				1500 1500 1500 1500 1500 1500 1500 1500
+				1500 1500 1500 1500 1500 1500 1500 1500
+				1500 1500 1500 1500 1500 1500 1500 1500
+				1500 1500 1500 1500 1500 1500 1500 1500
+				1500 1500 1500 1500 1500 1500 1500 1500
+				1500 1500 15000 1500 1500 1500 1500 1500
+				1500 1500 15000 15000 1500 1500 1500 1500
+				1500 1500 1500 15000 1500 1500 1500 1500
+				1500 1500 1 500 1500 1500 1500 1500
+				1500 1500 1500 1500 1500 1500 1500 1500
+				1500 1500 1500 1500 1500 1500 1500 1500
+				1500 1500 1500 1500 1500 1500 1500 1500
+				1500 1500 1500 1500 1500 1500 1500 1500
+				1500 1500 1500 1500 1500 1500 1500 1500
+				1500 1500 1500 1500 1500 1500 1500 1500
+				1500 1500 1500 1500 1500 1500 1500 1500
+				1500 1500 1500 1500 1500 1500 1500 1500
+				1500 1500 1500 1500 1500 1500 1500 1500
+				1500 1500 1500 1500 1500 1500 1500 1500
+				1500 1500 1500 1500 1500 1500 1500 1500
+				1500 1500 1500 1500 1500 1500 1500 1500
+				1500 1500 1500 1500 1500 1500 1500 1500
+				1500 1500 1500 1500 1500 1500 1500 1500
+				1500 1500 1500 1500 1500 1500 1500 1500
+				1500 1500 1500 1500 1500 1500 1500 1500
+				1500 1500 1500 1500 1500 1500 1500 1500
+				1500 1500 1500 1500 1500 1500 1500 1500
+				1500 1500 1500 1500 1500 1500 1500 1500
+				1500 1500 1500 1500 1500 1500 1500 1500
+				1500 1500 1500 1500 1500 1500 1500 1500
+				1500 1500 1500 1500 1500 1500 1500 1500
+				1500 1500 1500 1500 1500 1500 1500 1500
+				1500 1500 1500 1500 1500 1500 1500 1500
+				1500 1500 1500 1500 1500 1500 1500 1500
+				1500 1500 1500 1500 1500 1500 1500 1500
+				1500 1500 1500 1500 1500 1500 1500 1500
+				1500 1500 1500 1500 1500 1500 1500 1500
+				1500 1500 1500 1500 1500 1500 1500 1500
+				1500 1500 1500 1500 1500>;
+		pt7_lo_limits_row_01 = <38>;
+		pt7_lo_limits_cols_01 = <38>;
+		pt7_lo_limits_01 = <500 500 500 500 500 500 500 500
+				500 500 500 500 500 500 500 500
+				500 500 500 500 500 500 500 500
+				500 500 500 500 500 500 500 500
+				500 500 500 500 500 500 500 500
+				500 500 500 500 500 500 500 500
+				500 500 500 500 500 500 500 500
+				500 500 500 500 500 500 500 500
+				500 500 500 500 500 500 500 500
+				500 500 500 500 500 500 500 500
+				500 500 500 500 500 500 500 500
+				500 500 500 500 500 500 500 500
+				500 500 500 500 500 500 500 500
+				500 500 500 500 500 500 500 500
+				500 500 500 500 500 500 500 500
+				500 500 500 500 500 500 500 500
+				500 500 500 500 500 500 500 500
+				500 500 500 500 500 500 500 500
+				500 500 500 500 500 500 500 500
+				500 500 500 500 500 500 500 500
+				500 500 500 500 500 500 500 500
+				500 500 500 500 500 500 500 500
+				500 500 500 500 500 500 500 500
+				500 500 500 500 500 500 500 500
+				500 500 500 500 500 500 500 500
+				500 500 500 500 500 500 500 500
+				500 500 500 500 500 500 500 500
+				500 500 500 500 500 500 500 500
+				500 500 500 500 500 500 500 500
+				500 500 500 500 500 500 500 500
+				500 500 500 500 500 500 500 500
+				500 500 500 500 500 500 500 500
+				500 500 500 500 500 500 500 500
+				500 500 500 500 500 500 500 500
+				500 500 500 500 500 500 500 500
+				500 500 500 500 500 500 500 500
+				500 500 500 500 500 500 500 500
+				500 500 500 500 500 500 500 500
+				500 500 500 500 500 500 500 500
+				500 500 500 500 500 500 500 500
+				500 500 500 500 500 500 500 500
+				500 500 500 500 500 500 500 500
+				500 500 500 500 500 500 500 500
+				500 500 500 500 500 500 500 500
+				500 500 500 500 500 500 500 500
+				500 500 500 500 500 500 500 500
+				500 500 500 500 500 500 500 500
+				500 500 500 500 500 500 500 500
+				500 500 500 500 500 500 500 500
+				500 500 500 500 500 500 500 500
+				500 500 500 500 500 500 500 500
+				500 500 500 500 500 500 500 500
+				500 500 500 500 500 500 500 500
+				500 500 500 500 500 500 500 500
+				500 500 500 500 500 500 500 500
+				500 500 500 500 500 500 500 500
+				500 500 500 500 500 500 500 500
+				500 500 500 500 500 500 500 500
+				500 500 500 500 500 500 500 500
+				500 500 500 500 500 500 500 500
+				500 500 500 500 500 500 500 500
+				500 500 500 500 500 500 500 500
+				500 500 500 500 500 500 500 500
+				500 500 500 500 500 500 500 500
+				500 500 500 500 500 500 500 500
+				500 500 500 500 500 500 500 500
+				500 500 500 500 500 500 500 500
+				500 500 500 500 500 500 500 500
+				500 500 500 500 500 500 500 500
+				500 500 500 500 500 500 500 500
+				500 500 500 500 500 500 500 500
+				500 500 500 500 500 500 500 500
+				500 500 500 500 500 500 500 500
+				500 500 500 500 500 500 500 500
+				500 500 500 500 500 500 500 500
+				500 500 500 500 500 500 500 500
+				500 500 500 500 500 500 500 500
+				500 500 500 500 500 500 500 500
+				500 500 500 500 500 500 500 500
+				500 500 500 500 500 500 500 500
+				500 500 500 500 500 500 500 500
+				500 500 500 500 500 500 500 500
+				500 500 500 500 500 500 500 500
+				500 500 500 500 500 500 500 500
+				500 500 500 500 500 500 500 500
+				500 500 500 500 500 500 500 500
+				500 500 500 500 500 500 500 500
+				500 500 500 500 500 500 500 500
+				500 500 500 500 500 500 500 500
+				500 500 500 500 500 500 500 500
+				500 500 500 500 500 500 500 500
+				500 500 500 500 500 500 500 500
+				500 500 500 500 500 500 500 500
+				500 500 500 500 500 500 500 500
+				500 500 500 500 500 500 500 500
+				500 500 500 500 500 500 500 500
+				500 500 500 500 500 500 500 500
+				500 500 500 500 500 500 500 500
+				500 500 500 500 500 500 500 500
+				500 500 500 500 500 500 500 500
+				500 500 500 500 500 500 500 500
+				500 500 500 500 500 500 500 500
+				500 500 500 500 500 500 500 500
+				500 500 500 500 500 500 500 500
+				500 500 500 500 500 500 500 500
+				500 500 500 500 500 500 500 500
+				500 500 500 500 500 500 500 500
+				500 500 500 500 500 500 500 500
+				500 500 500 500 500 500 500 500
+				500 500 500 500 500 500 500 500
+				500 500 500 500 500 500 500 500
+				500 500 500 500 500 500 500 500
+				500 500 500 500 500 500 500 500
+				500 500 500 500 500 500 500 500
+				500 500 500 500 500 500 500 500
+				500 500 500 500 500 500 500 500
+				500 500 500 500 500 500 500 500
+				500 500 500 500 500 500 500 500
+				500 500 500 500 500 500 500 500
+				500 500 500 500 500 500 500 500
+				500 500 500 500 500 500 500 500
+				500 500 500 500 500 500 500 500
+				500 500 500 500 500 500 500 500
+				500 500 500 500 500 500 500 500
+				500 500 500 500 500 500 500 500
+				500 500 500 500 500 500 500 500
+				500 500 500 500 500 500 500 500
+				500 500 500 500 500 500 500 500
+				500 500 500 500 500 500 500 500
+				500 500 500 500 500 500 500 500
+				500 500 500 500 500 500 500 500
+				500 500 500 500 500 500 500 500
+				500 500 500 500 500 500 500 500
+				500 500 500 500 500 500 500 500
+				500 500 500 500 500 500 500 500
+				500 500 500 500 500 500 500 500
+				500 500 500 500 500 500 500 500
+				500 500 500 500 500 500 500 500
+				500 500 500 500 500 500 500 500
+				500 500 500 500 500 500 500 500
+				500 500 500 500 500 500 500 500
+				500 500 500 500 500 500 500 500
+				500 500 500 500 500 500 500 500
+				500 500 500 500 500 500 500 500
+				500 500 500 500 500 500 500 500
+				500 500 500 500 500 500 500 500
+				500 500 500 500 500 500 500 500
+				500 500 20 500 500 500 500 500
+				500 500 20 20 500 500 500 500
+				500 500 500 20 500 500 500 500
+				500 500 500 500 500 500 500 500
+				500 500 500 500 500 500 500 500
+				500 500 500 500 500 500 500 500
+				500 500 500 500 500 500 500 500
+				500 500 500 500 500 500 500 500
+				500 500 500 500 500 500 500 500
+				500 500 500 500 500 500 500 500
+				500 500 500 500 500 500 500 500
+				500 500 500 500 500 500 500 500
+				500 500 500 500 500 500 500 500
+				500 500 500 500 500 500 500 500
+				500 500 500 500 500 500 500 500
+				500 500 500 500 500 500 500 500
+				500 500 500 500 500 500 500 500
+				500 500 500 500 500 500 500 500
+				500 500 500 500 500 500 500 500
+				500 500 500 500 500 500 500 500
+				500 500 500 500 500 500 500 500
+				500 500 500 500 500 500 500 500
+				500 500 500 500 500 500 500 500
+				500 500 500 500 500 500 500 500
+				500 500 500 500 500 500 500 500
+				500 500 500 500 500 500 500 500
+				500 500 500 500 500 500 500 500
+				500 500 500 500 500 500 500 500
+				500 500 500 500 500 500 500 500
+				500 500 500 500 500 500 500 500
+				500 500 500 500 500 500 500 500
+				500 500 500 500 500 500 500 500
+				500 500 500 500 500 500 500 500
+				500 500 500 500>;
+		pt11_hi_limits_row_01 = <38>;
+		pt11_hi_limits_cols_01 = <38>;
+		pt11_hi_limits_01 = <80 80 80 80 80 80 80 80
+				80 80 80 80 80 80 80 80
+				80 80 80 80 80 80 80 80
+				80 80 80 80 80 80 80 80
+				80 80 80 80 80 80 80 80
+				80 80 80 80 80 80 80 80
+				80 80 80 80 80 80 80 80
+				80 80 80 80 80 80 80 80
+				80 80 80 80 80 80 80 80
+				80 80 80 80 80 80 80 80
+				80 80 80 80 80 80 80 80
+				80 80 80 80 80 80 80 80
+				80 80 80 80 80 80 80 80
+				80 80 80 80 80 80 80 80
+				80 80 80 80 80 80 80 80
+				80 80 80 80 80 80 80 80
+				80 80 80 80 80 80 80 80
+				80 80 80 80 80 80 80 80
+				80 80 80 80 80 80 80 80
+				80 80 80 80 80 80 80 80
+				80 80 80 80 80 80 80 80
+				80 80 80 80 80 80 80 80
+				80 80 80 80 80 80 80 80
+				80 80 80 80 80 80 80 80
+				80 80 80 80 80 80 80 80
+				80 80 80 80 80 80 80 80
+				80 80 80 80 80 80 80 80
+				80 80 80 80 80 80 80 80
+				80 80 80 80 80 80 80 80
+				80 80 80 80 80 80 80 80
+				80 80 80 80 80 80 80 80
+				80 80 80 80 80 80 80 80
+				80 80 80 80 80 80 80 80
+				80 80 80 80 80 80 80 80
+				80 80 80 80 80 80 80 80
+				80 80 80 80 80 80 80 80
+				80 80 80 80 80 80 80 80
+				80 80 80 80 80 80 80 80
+				80 80 80 80 80 80 80 80
+				80 80 80 80 80 80 80 80
+				80 80 80 80 80 80 80 80
+				80 80 80 80 80 80 80 80
+				80 80 80 80 80 80 80 80
+				80 80 80 80 80 80 80 80
+				80 80 80 80 80 80 80 80
+				80 80 80 80 80 80 80 80
+				80 80 80 80 80 80 80 80
+				80 80 80 80 80 80 80 80
+				80 80 80 80 80 80 80 80
+				80 80 80 80 80 80 80 80
+				80 80 80 80 80 80 80 80
+				80 80 80 80 80 80 80 80
+				80 80 80 80 80 80 80 80
+				80 80 80 80 80 80 80 80
+				80 80 80 80 80 80 80 80
+				80 80 80 80 80 80 80 80
+				80 80 80 80 80 80 80 80
+				80 80 80 80 80 80 80 80
+				80 80 80 80 80 80 80 80
+				80 80 80 80 80 80 80 80
+				80 80 80 80 80 80 80 80
+				80 80 80 80 80 80 80 80
+				80 80 80 80 80 80 80 80
+				80 80 80 80 80 80 80 80
+				80 80 80 80 80 80 80 80
+				80 80 80 80 80 80 80 80
+				80 80 80 80 80 80 80 80
+				80 80 80 80 80 80 80 80
+				80 80 80 80 80 80 80 80
+				80 80 80 80 80 80 80 80
+				80 80 80 80 80 80 80 80
+				80 80 80 80 80 80 80 80
+				80 80 80 80 80 80 80 80
+				80 80 80 80 80 80 80 80
+				80 80 80 80 80 80 80 80
+				80 80 80 80 80 80 80 80
+				80 80 80 80 80 80 80 80
+				80 80 80 80 80 80 80 80
+				80 80 80 80 80 80 80 80
+				80 80 80 80 80 80 80 80
+				80 80 80 80 80 80 80 80
+				80 80 80 80 80 80 80 80
+				80 80 80 80 80 80 80 80
+				80 80 80 80 80 80 80 80
+				80 80 80 80 80 80 80 80
+				80 80 80 80 80 80 80 80
+				80 80 80 80 80 80 80 80
+				80 80 80 80 80 80 80 80
+				80 80 80 80 80 80 80 80
+				80 80 80 80 80 80 80 80
+				80 80 80 80 80 80 80 80
+				80 80 80 80 80 80 80 80
+				80 80 80 80 80 80 80 80
+				80 80 80 80 80 80 80 80
+				80 80 80 80 80 80 80 80
+				80 80 80 80 80 80 80 80
+				80 80 80 80 80 80 80 80
+				80 80 80 80 80 80 80 80
+				80 80 80 80 80 80 80 80
+				80 80 80 80 80 80 80 80
+				80 80 80 80 80 80 80 80
+				80 80 80 80 80 80 80 80
+				80 80 80 80 80 80 80 80
+				80 80 80 80 80 80 80 80
+				80 80 80 80 80 80 80 80
+				80 80 80 80 80 80 80 80
+				80 80 80 80 80 80 80 80
+				80 80 80 80 80 80 80 80
+				80 80 80 80 80 80 80 80
+				80 80 80 80 80 80 80 80
+				80 80 80 80 80 80 80 80
+				80 80 80 80 80 80 80 80
+				80 80 80 80 80 80 80 80
+				80 80 80 80 80 80 80 80
+				80 80 80 80 80 80 80 80
+				80 80 80 80 80 80 80 80
+				80 80 80 80 80 80 80 80
+				80 80 80 80 80 80 80 80
+				80 80 80 80 80 80 80 80
+				80 80 80 80 80 80 80 80
+				80 80 80 80 80 80 80 80
+				80 80 80 80 80 80 80 80
+				80 80 80 80 80 80 80 80
+				80 80 80 80 80 80 80 80
+				80 80 80 80 80 80 80 80
+				80 80 80 80 80 80 80 80
+				80 80 80 80 80 80 80 80
+				80 80 80 80 80 80 80 80
+				80 80 80 80 80 80 80 80
+				80 80 80 80 80 80 80 80
+				80 80 80 80 80 80 80 80
+				80 80 80 80 80 80 80 80
+				80 80 80 80 80 80 80 80
+				80 80 80 80 80 80 80 80
+				80 80 80 80 80 80 80 80
+				80 80 80 80 80 80 80 80
+				80 80 80 80 80 80 80 80
+				80 80 80 80 80 80 80 80
+				80 80 80 80 80 80 80 80
+				80 80 80 80 80 80 80 80
+				80 80 80 80 80 80 80 80
+				80 80 80 80 80 80 80 80
+				80 80 80 80 80 80 80 80
+				80 80 80 80 80 80 80 80
+				80 80 80 80 80 80 80 80
+				80 80 80 80 80 80 80 80
+				80 80 80 80 80 80 80 80
+				80 80 80 80 80 80 80 80
+				80 80 80 80 80 80 80 80
+				80 80 80 80 80 80 80 80
+				80 80 80 80 80 80 80 80
+				80 80 80 80 80 80 80 80
+				80 80 80 80 80 80 80 80
+				80 80 80 80 80 80 80 80
+				80 80 80 80 80 80 80 80
+				80 80 80 80 80 80 80 80
+				80 80 80 80 80 80 80 80
+				80 80 80 80 80 80 80 80
+				80 80 80 80 80 80 80 80
+				80 80 80 80 80 80 80 80
+				80 80 80 80 80 80 80 80
+				80 80 80 80 80 80 80 80
+				80 80 80 80 80 80 80 80
+				80 80 80 80 80 80 80 80
+				80 80 80 80 80 80 80 80
+				80 80 80 80 80 80 80 80
+				80 80 80 80 80 80 80 80
+				80 80 80 80 80 80 80 80
+				80 80 80 80 80 80 80 80
+				80 80 80 80 80 80 80 80
+				80 80 80 80 80 80 80 80
+				80 80 80 80 80 80 80 80
+				80 80 80 80 80 80 80 80
+				80 80 80 80 80 80 80 80
+				80 80 80 80 80 80 80 80
+				80 80 80 80 80 80 80 80
+				80 80 80 80 80 80 80 80
+				80 80 80 80 80 80 80 80
+				80 80 80 80 80 80 80 80
+				80 80 80 80 80 80 80 80
+				80 80 80 80>;
+		pt11_lo_limits_row_01 = <38>;
+		pt11_lo_limits_cols_01 = <38>;
+		pt11_lo_limits_01 = <0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0
+				0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0
+				0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0
+				0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0
+				0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0
+				0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0
+				0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0
+				0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0
+				0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0
+				0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0
+				0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0
+				0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0
+				0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0
+				0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0
+				0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0
+				0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0
+				0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0
+				0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0
+				0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0
+				0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0
+				0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0
+				0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0
+				0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0
+				0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0
+				0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0
+				0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0
+				0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0
+				0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0
+				0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0
+				0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0
+				0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0
+				0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0
+				0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0
+				0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0
+				0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0
+				0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0
+				0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0
+				0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0
+				0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0
+				0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0
+				0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0
+				0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0
+				0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0
+				0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0
+				0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0
+				0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0
+				0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0
+				0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0
+				0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0
+				0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0
+				0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0
+				0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0
+				0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0
+				0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0
+				0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0
+				0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0
+				0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0
+				0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0
+				0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0
+				0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0
+				0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0
+				0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0
+				0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0
+				0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0
+				0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0
+				0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0
+				0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0
+				0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0
+				0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0
+				0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0
+				0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0
+				0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0
+				0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0
+				0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0
+				0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0
+				0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0
+				0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0
+				0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0
+				0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0
+				0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0
+				0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0
+				0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0
+				0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0
+				0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0
+				0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0
+				0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0
+				0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0
+				0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0
+				0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0
+				0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0
+				0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0
+				0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0
+				0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0
+				0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0
+				0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0
+				0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0
+				0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0
+				0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0
+				0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0
+				0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0
+				0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0
+				0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0
+				0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0
+				0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0
+				0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0
+				0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0
+				0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0
+				0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0
+				0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0
+				0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0
+				0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0
+				0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0
+				0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0
+				0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0
+				0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0
+				0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0
+				0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0
+				0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0
+				0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0
+				0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0
+				0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0
+				0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0
+				0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0
+				0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0
+				0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0
+				0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0
+				0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0
+				0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0
+				0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0
+				0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0
+				0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0
+				0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0
+				0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0
+				0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0
+				0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0
+				0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0
+				0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0
+				0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0
+				0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0
+				0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0
+				0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0
+				0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0
+				0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0
+				0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0
+				0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0
+				0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0
+				0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0
+				0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0
+				0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0
+				0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0
+				0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0
+				0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0
+				0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0
+				0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0
+				0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0
+				0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0
+				0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0
+				0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0
+				0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0
+				0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0
+				0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0
+				0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0
+				0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0
+				0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0
+				0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0
+				0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0
+				0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0
+				0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0
+				0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0
+				0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0
+				0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0
+				0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0
+				0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0
+				0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0
+				0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0
+				0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0
+				0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0
+				0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0
+				0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0
+				0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0
+				0xffffffb0 0xffffffb0 0xffffffb0 0xffffffb0>;
+		pt7_hi_limits_row_02 = <38>;
+		pt7_hi_limits_cols_02 = <38>;
+		pt7_hi_limits_02 = <1300 1300 1300 1300 1300 1300 1300 1300
+				1300 1300 1300 1300 1300 1300 1300 1300
+				1300 1300 1300 1300 1300 1300 1300 1300
+				1300 1300 1300 1300 1300 1300 1300 1300
+				1300 1300 1300 1300 1300 1300 1300 1300
+				1300 1300 1300 1300 1300 1300 1300 1300
+				1300 1300 1300 1300 1300 1300 1300 1300
+				1300 1300 1300 1300 1300 1300 1300 1300
+				1300 1300 1300 1300 1300 1300 1300 1300
+				1300 1300 1300 1300 1300 1300 1300 1300
+				1300 1300 1300 1300 1300 1300 1300 1300
+				1300 1300 1300 1300 1300 1300 1300 1300
+				1300 1300 1300 1300 1300 1300 1300 1300
+				1300 1300 1300 1300 1300 1300 1300 1300
+				1300 1300 1300 1300 1300 1300 1300 1300
+				1300 1300 1300 1300 1300 1300 1300 1300
+				1300 1300 1300 1300 1300 1300 1300 1300
+				1300 1300 1300 1300 1300 1300 1300 1300
+				1300 1300 1300 1300 1300 1300 1300 1300
+				1300 1300 1300 1300 1300 1300 1300 1300
+				1300 1300 1300 1300 1300 1300 1300 1300
+				1300 1300 1300 1300 1300 1300 1300 1300
+				1300 1300 1300 1300 1300 1300 1300 1300
+				1300 1300 1300 1300 1300 1300 1300 1300
+				1300 1300 1300 1300 1300 1300 1300 1300
+				1300 1300 1300 1300 1300 1300 1300 1300
+				1300 1300 1300 1300 1300 1300 1300 1300
+				1300 1300 1300 1300 1300 1300 1300 1300
+				1300 1300 1300 1300 1300 1300 1300 1300
+				1300 1300 1300 1300 1300 1300 1300 1300
+				1300 1300 1300 1300 1300 1300 1300 1300
+				1300 1300 1300 1300 1300 1300 1300 1300
+				1300 1300 1300 1300 1300 1300 1300 1300
+				1300 1300 1300 1300 1300 1300 1300 1300
+				1300 1300 1300 1300 1300 1300 1300 1300
+				1300 1300 1300 1300 1300 1300 1300 1300
+				1300 1300 1300 1300 1300 1300 1300 1300
+				1300 1300 1300 1300 1300 1300 1300 1300
+				1300 1300 1300 1300 1300 1300 1300 1300
+				1300 1300 1300 1300 1300 1300 1300 1300
+				1300 1300 1300 1300 1300 1300 1300 1300
+				1300 1300 1300 1300 1300 1300 1300 1300
+				1300 1300 1300 1300 1300 1300 1300 1300
+				1300 1300 1300 1300 1300 1300 1300 1300
+				1300 1300 1300 1300 1300 1300 1300 1300
+				1300 1300 1300 1300 1300 1300 1300 1300
+				1300 1300 1300 1300 1300 1300 1300 1300
+				1300 1300 1300 1300 1300 1300 1300 1300
+				1300 1300 1300 1300 1300 1300 1300 1300
+				1300 1300 1300 1300 1300 1300 1300 1300
+				1300 1300 1300 1300 1300 1300 1300 1300
+				1300 1300 1300 1300 1300 1300 1300 1300
+				1300 1300 1300 1300 1300 1300 1300 1300
+				1300 1300 1300 1300 1300 1300 1300 1300
+				1300 1300 1300 1300 1300 1300 1300 1300
+				1300 1300 1300 1300 1300 1300 1300 1300
+				1300 1300 1300 1300 1300 1300 1300 1300
+				1300 1300 1300 1300 1300 1300 1300 1300
+				1300 1300 1300 1300 1300 1300 1300 1300
+				1300 1300 1300 1300 1300 1300 1300 1300
+				1300 1300 1300 1300 1300 1300 1300 1300
+				1300 1300 1300 1300 1300 1300 1300 1300
+				1300 1300 1300 1300 1300 1300 1300 1300
+				1300 1300 1300 1300 1300 1300 1300 1300
+				1300 1300 1300 1300 1300 1300 1300 1300
+				1300 1300 1300 1300 1300 1300 1300 1300
+				1300 1300 1300 1300 1300 1300 1300 1300
+				1300 1300 1300 1300 1300 1300 1300 1300
+				1300 1300 1300 1300 1300 1300 1300 1300
+				1300 1300 1300 1300 1300 1300 1300 1300
+				1300 1300 1300 1300 1300 1300 1300 1300
+				1300 1300 1300 1300 1300 1300 1300 1300
+				1300 1300 1300 1300 1300 1300 1300 1300
+				1300 1300 1300 1300 1300 1300 1300 1300
+				1300 1300 1300 1300 1300 1300 1300 1300
+				1300 1300 1300 1300 1300 1300 1300 1300
+				1300 1300 1300 1300 1300 1300 1300 1300
+				1300 1300 1300 1300 1300 1300 1300 1300
+				1300 1300 1300 1300 1300 1300 1300 1300
+				1300 1300 1300 1300 1300 1300 1300 1300
+				1300 1300 1300 1300 1300 1300 1300 1300
+				1300 1300 1300 1300 1300 1300 1300 1300
+				1300 1300 1300 1300 1300 1300 1300 1300
+				1300 1300 1300 1300 1300 1300 1300 1300
+				1300 1300 1300 1300 1300 1300 1300 1300
+				1300 1300 1300 1300 1300 1300 1300 1300
+				1300 1300 1300 1300 1300 1300 1300 1300
+				1300 1300 1300 1300 1300 1300 1300 1300
+				1300 1300 1300 1300 1300 1300 1300 1300
+				1300 1300 1300 1300 1300 1300 1300 1300
+				1300 1300 1300 1300 1300 1300 1300 1300
+				1300 1300 1300 1300 1300 1300 1300 1300
+				1300 1300 1300 1300 1300 1300 1300 1300
+				1300 1300 1300 1300 1300 1300 1300 1300
+				1300 1300 1300 1300 1300 1300 1300 1300
+				1300 1300 1300 1300 1300 1300 1300 1300
+				1300 1300 1300 1300 1300 1300 1300 1300
+				1300 1300 1300 1300 1300 1300 1300 1300
+				1300 1300 1300 1300 1300 1300 1300 1300
+				1300 1300 1300 1300 1300 1300 1300 1300
+				1300 1300 1300 1300 1300 1300 1300 1300
+				1300 1300 1300 1300 1300 1300 1300 1300
+				1300 1300 1300 1300 1300 1300 1300 1300
+				1300 1300 1300 1300 1300 1300 1300 1300
+				1300 1300 1300 1300 1300 1300 1300 1300
+				1300 1300 1300 1300 1300 1300 1300 1300
+				1300 1300 1300 1300 1300 1300 1300 1300
+				1300 1300 1300 1300 1300 1300 1300 1300
+				1300 1300 1300 1300 1300 1300 1300 1300
+				1300 1300 1300 1300 1300 1300 1300 1300
+				1300 1300 1300 1300 1300 1300 1300 1300
+				1300 1300 1300 1300 1300 1300 1300 1300
+				1300 1300 1300 1300 1300 1300 1300 1300
+				1300 1300 1300 1300 1300 1300 1300 1300
+				1300 1300 1300 1300 1300 1300 1300 1300
+				1300 1300 1300 1300 1300 1300 1300 1300
+				1300 1300 1300 1300 1300 1300 1300 1300
+				1300 1300 1300 1300 1300 1300 1300 1300
+				1300 1300 1300 1300 1300 1300 1300 1300
+				1300 1300 1300 1300 1300 1300 1300 1300
+				1300 1300 1300 1300 1300 1300 1300 1300
+				1300 1300 1300 1300 1300 1300 1300 1300
+				1300 1300 1300 1300 1300 1300 1300 1300
+				1300 1300 1300 1300 1300 1300 1300 1300
+				1300 1300 1300 1300 1300 1300 1300 1300
+				1300 1300 1300 1300 1300 1300 1300 1300
+				1300 1300 1300 1300 1300 1300 1300 1300
+				1300 1300 1300 1300 1300 1300 1300 1300
+				1300 1300 1300 1300 1300 1300 1300 1300
+				1300 1300 1300 1300 1300 1300 1300 1300
+				1300 1300 1300 1300 1300 1300 1300 1300
+				1300 1300 1300 1300 1300 1300 1300 1300
+				1300 1300 1300 1300 1300 1300 1300 1300
+				1300 1300 1300 1300 1300 1300 1300 1300
+				1300 1300 1300 1300 1300 1300 1300 1300
+				1300 1300 1300 1300 1300 1300 1300 1300
+				1300 1300 1300 1300 1300 1300 1300 1300
+				1300 1300 1300 1300 1300 1300 1300 1300
+				1300 1300 1300 1300 1300 1300 1300 1300
+				1300 1300 1300 1300 1300 1300 1300 1300
+				1300 1300 1300 1300 1300 1300 1300 1300
+				1300 1300 1300 1300 1300 1300 1300 1300
+				1300 1300 1300 1300 1300 1300 1300 1300
+				1300 1300 1300 1300 1300 1300 1300 1300
+				1300 1300 1300 1300 1300 1300 1300 1300
+				1300 1300 1300 1300 1300 1300 1300 1300
+				1300 1300 1300 1300 1300 1300 1300 1300
+				1300 1300 1300 1300 1300 1300 1300 1300
+				1300 1300 1300 1300 1300 1300 1300 1300
+				1300 1300 1300 1300 1300 1300 1300 1300
+				1300 1300 1300 1300 1300 1300 1300 1300
+				1300 1300 1300 1300 1300 1300 1300 1300
+				1300 1300 1300 1300 1300 1300 1300 1300
+				1300 1300 1300 1300 1300 1300 1300 1300
+				1300 1300 1300 1300 1300 1300 1300 1300
+				1300 1300 1300 1300 1300 1300 1300 1300
+				1300 1300 1300 1300 1300 1300 1300 1300
+				1300 1300 1300 1300 1300 1300 1300 1300
+				1300 1300 1300 1300 1300 1300 1300 1300
+				1300 1300 1300 1300 1300 1300 1300 1300
+				1300 1300 1300 1300 1300 1300 1300 1300
+				1300 1300 1300 1300 1300 1300 1300 1300
+				1300 1300 1300 1300 1300 1300 1300 1300
+				1300 1300 1300 1300 1300 1300 1300 1300
+				1300 1300 1300 1300 1300 1300 1300 1300
+				1300 1300 1300 1300 1300 1300 1300 1300
+				1300 1300 1300 1300 1300 1300 1300 1300
+				1300 1300 1300 1300 1300 1300 1300 1300
+				1300 1300 1300 1300 1300 1300 1300 1300
+				1300 1300 1300 1300 1300 1300 1300 1300
+				1300 1300 1300 1300 1300 1300 1300 1300
+				1300 1300 1300 1300 1300 1300 1300 1300
+				1300 1300 1300 1300 1300 1300 1300 1300
+				1300 1300 1300 1300 1300 1300 1300 1300
+				1300 1300 1300 1300 1300 1300 1300 1300
+				1300 1300 1300 1300 1300 1300 1300 1300
+				1300 1300 1300 1300 1300 1300 1300 1300
+				1300 1300 1300 1300 1300 1300 1300 1300
+				1300 1300 1300 1300 1300 1300 1300 1300
+				1300 1300 1300 1300 1300 1300 1300 1300
+				1300 1300 1300 1300>;
+		pt7_lo_limits_row_02 = <38>;
+		pt7_lo_limits_cols_02 = <38>;
+		pt7_lo_limits_02 = <550 550 550 550 550 550 550 550
+				550 550 550 550 550 550 550 550
+				550 550 550 550 550 550 550 550
+				550 550 550 550 550 550 550 550
+				550 550 550 550 550 550 550 550
+				550 550 550 550 550 550 550 550
+				550 550 550 550 550 550 550 550
+				550 550 550 550 550 550 550 550
+				550 550 550 550 550 550 550 550
+				550 550 550 550 550 550 550 550
+				550 550 550 550 550 550 550 550
+				550 550 550 550 550 550 550 550
+				550 550 550 550 550 550 550 550
+				550 550 550 550 550 550 550 550
+				550 550 550 550 550 550 550 550
+				550 550 550 550 550 550 550 550
+				550 550 550 550 550 550 550 550
+				550 550 550 550 550 550 550 550
+				550 550 550 550 550 550 550 550
+				550 550 550 550 550 550 550 550
+				550 550 550 550 550 550 550 550
+				550 550 550 550 550 550 550 550
+				550 550 550 550 550 550 550 550
+				550 550 550 550 550 550 550 550
+				550 550 550 550 550 550 550 550
+				550 550 550 550 550 550 550 550
+				550 550 550 550 550 550 550 550
+				550 550 550 550 550 550 550 550
+				550 550 550 550 550 550 550 550
+				550 550 550 550 550 550 550 550
+				550 550 550 550 550 550 550 550
+				550 550 550 550 550 550 550 550
+				550 550 550 550 550 550 550 550
+				550 550 550 550 550 550 550 550
+				550 550 550 550 550 550 550 550
+				550 550 550 550 550 550 550 550
+				550 550 550 550 550 550 550 550
+				550 550 550 550 550 550 550 550
+				550 550 550 550 550 550 550 550
+				550 550 550 550 550 550 550 550
+				550 550 550 550 550 550 550 550
+				550 550 550 550 550 550 550 550
+				550 550 550 550 550 550 550 550
+				550 550 550 550 550 550 550 550
+				550 550 550 550 550 550 550 550
+				550 550 550 550 550 550 550 550
+				550 550 550 550 550 550 550 550
+				550 550 550 550 550 550 550 550
+				550 550 550 550 550 550 550 550
+				550 550 550 550 550 550 550 550
+				550 550 550 550 550 550 550 550
+				550 550 550 550 550 550 550 550
+				550 550 550 550 550 550 550 550
+				550 550 550 550 550 550 550 550
+				550 550 550 550 550 550 550 550
+				550 550 550 550 550 550 550 550
+				550 550 550 550 550 550 550 550
+				550 550 550 550 550 550 550 550
+				550 550 550 550 550 550 550 550
+				550 550 550 550 550 550 550 550
+				550 550 550 550 550 550 550 550
+				550 550 550 550 550 550 550 550
+				550 550 550 550 550 550 550 550
+				550 550 550 550 550 550 550 550
+				550 550 550 550 550 550 550 550
+				550 550 550 550 550 550 550 550
+				550 550 550 550 550 550 550 550
+				550 550 550 550 550 550 550 550
+				550 550 550 550 550 550 550 550
+				550 550 550 550 550 550 550 550
+				550 550 550 550 550 550 550 550
+				550 550 550 550 550 550 550 550
+				550 550 550 550 550 550 550 550
+				550 550 550 550 550 550 550 550
+				550 550 550 550 550 550 550 550
+				550 550 550 550 550 550 550 550
+				550 550 550 550 550 550 550 550
+				550 550 550 550 550 550 550 550
+				550 550 550 550 550 550 550 550
+				550 550 550 550 550 550 550 550
+				550 550 550 550 550 550 550 550
+				550 550 550 550 550 550 550 550
+				550 550 550 550 550 550 550 550
+				550 550 550 550 550 550 550 550
+				550 550 550 550 550 550 550 550
+				550 550 550 550 550 550 550 550
+				550 550 550 550 550 550 550 550
+				550 550 550 550 550 550 550 550
+				550 550 550 550 550 550 550 550
+				550 550 550 550 550 550 550 550
+				550 550 550 550 550 550 550 550
+				550 550 550 550 550 550 550 550
+				550 550 550 550 550 550 550 550
+				550 550 550 550 550 550 550 550
+				550 550 550 550 550 550 550 550
+				550 550 550 550 550 550 550 550
+				550 550 550 550 550 550 550 550
+				550 550 550 550 550 550 550 550
+				550 550 550 550 550 550 550 550
+				550 550 550 550 550 550 550 550
+				550 550 550 550 550 550 550 550
+				550 550 550 550 550 550 550 550
+				550 550 550 550 550 550 550 550
+				550 550 550 550 550 550 550 550
+				550 550 550 550 550 550 550 550
+				550 550 550 550 550 550 550 550
+				550 550 550 550 550 550 550 550
+				550 550 550 550 550 550 550 550
+				550 550 550 550 550 550 550 550
+				550 550 550 550 550 550 550 550
+				550 550 550 550 550 550 550 550
+				550 550 550 550 550 550 550 550
+				550 550 550 550 550 550 550 550
+				550 550 550 550 550 550 550 550
+				550 550 550 550 550 550 550 550
+				550 550 550 550 550 550 550 550
+				550 550 550 550 550 550 550 550
+				550 550 550 550 550 550 550 550
+				550 550 550 550 550 550 550 550
+				550 550 550 550 550 550 550 550
+				550 550 550 550 550 550 550 550
+				550 550 550 550 550 550 550 550
+				550 550 550 550 550 550 550 550
+				550 550 550 550 550 550 550 550
+				550 550 550 550 550 550 550 550
+				550 550 550 550 550 550 550 550
+				550 550 550 550 550 550 550 550
+				550 550 550 550 550 550 550 550
+				550 550 550 550 550 550 550 550
+				550 550 550 550 550 550 550 550
+				550 550 550 550 550 550 550 550
+				550 550 550 550 550 550 550 550
+				550 550 550 550 550 550 550 550
+				550 550 550 550 550 550 550 550
+				550 550 550 550 550 550 550 550
+				550 550 550 550 550 550 550 550
+				550 550 550 550 550 550 550 550
+				550 550 550 550 550 550 550 550
+				550 550 550 550 550 550 550 550
+				550 550 550 550 550 550 550 550
+				550 550 550 550 550 550 550 550
+				550 550 550 550 550 550 550 550
+				550 550 550 550 550 550 550 550
+				550 550 550 550 550 550 550 550
+				550 550 550 550 550 550 550 550
+				550 550 550 550 550 550 550 550
+				550 550 550 550 550 550 550 550
+				550 550 550 550 550 550 550 550
+				550 550 550 550 550 550 550 550
+				550 550 550 550 550 550 550 550
+				550 550 550 550 550 550 550 550
+				550 550 550 550 550 550 550 550
+				550 550 550 550 550 550 550 550
+				550 550 550 550 550 550 550 550
+				550 550 550 550 550 550 550 550
+				550 550 550 550 550 550 550 550
+				550 550 550 550 550 550 550 550
+				550 550 550 550 550 550 550 550
+				550 550 550 550 550 550 550 550
+				550 550 550 550 550 550 550 550
+				550 550 550 550 550 550 550 550
+				550 550 550 550 550 550 550 550
+				550 550 550 550 550 550 550 550
+				550 550 550 550 550 550 550 550
+				550 550 550 550 550 550 550 550
+				550 550 550 550 550 550 550 550
+				550 550 550 550 550 550 550 550
+				550 550 550 550 550 550 550 550
+				550 550 550 550 550 550 550 550
+				550 550 550 550 550 550 550 550
+				550 550 550 550 550 550 550 550
+				550 550 550 550 550 550 550 550
+				550 550 550 550 550 550 550 550
+				550 550 550 550 550 550 550 550
+				550 550 550 550 550 550 550 550
+				550 550 550 550 550 550 550 550
+				550 550 550 550 550 550 550 550
+				550 550 550 550 550 550 550 550
+				550 550 550 550 550 550 550 550
+				550 550 550 550 550 550 550 550
+				550 550 550 550>;
+		pt11_hi_limits_row_02 = <38>;
+		pt11_hi_limits_cols_02 = <38>;
+		pt11_hi_limits_02 = <60 60 60 60 60 60 60 60
+				60 60 60 60 60 60 60 60
+				60 60 60 60 60 60 60 60
+				60 60 60 60 60 60 60 60
+				60 60 60 60 60 60 60 60
+				60 60 60 60 60 60 60 60
+				60 60 60 60 60 60 60 60
+				60 60 60 60 60 60 60 60
+				60 60 60 60 60 60 60 60
+				60 60 60 60 60 60 60 60
+				60 60 60 60 60 60 60 60
+				60 60 60 60 60 60 60 60
+				60 60 60 60 60 60 60 60
+				60 60 60 60 60 60 60 60
+				60 60 60 60 60 60 60 60
+				60 60 60 60 60 60 60 60
+				60 60 60 60 60 60 60 60
+				60 60 60 60 60 60 60 60
+				60 60 60 60 60 60 60 60
+				60 60 60 60 60 60 60 60
+				60 60 60 60 60 60 60 60
+				60 60 60 60 60 60 60 60
+				60 60 60 60 60 60 60 60
+				60 60 60 60 60 60 60 60
+				60 60 60 60 60 60 60 60
+				60 60 60 60 60 60 60 60
+				60 60 60 60 60 60 60 60
+				60 60 60 60 60 60 60 60
+				60 60 60 60 60 60 60 60
+				60 60 60 60 60 60 60 60
+				60 60 60 60 60 60 60 60
+				60 60 60 60 60 60 60 60
+				60 60 60 60 60 60 60 60
+				60 60 60 60 60 60 60 60
+				60 60 60 60 60 60 60 60
+				60 60 60 60 60 60 60 60
+				60 60 60 60 60 60 60 60
+				60 60 60 60 60 60 60 60
+				60 60 60 60 60 60 60 60
+				60 60 60 60 60 60 60 60
+				60 60 60 60 60 60 60 60
+				60 60 60 60 60 60 60 60
+				60 60 60 60 60 60 60 60
+				60 60 60 60 60 60 60 60
+				60 60 60 60 60 60 60 60
+				60 60 60 60 60 60 60 60
+				60 60 60 60 60 60 60 60
+				60 60 60 60 60 60 60 60
+				60 60 60 60 60 60 60 60
+				60 60 60 60 60 60 60 60
+				60 60 60 60 60 60 60 60
+				60 60 60 60 60 60 60 60
+				60 60 60 60 60 60 60 60
+				60 60 60 60 60 60 60 60
+				60 60 60 60 60 60 60 60
+				60 60 60 60 60 60 60 60
+				60 60 60 60 60 60 60 60
+				60 60 60 60 60 60 60 60
+				60 60 60 60 60 60 60 60
+				60 60 60 60 60 60 60 60
+				60 60 60 60 60 60 60 60
+				60 60 60 60 60 60 60 60
+				60 60 60 60 60 60 60 60
+				60 60 60 60 60 60 60 60
+				60 60 60 60 60 60 60 60
+				60 60 60 60 60 60 60 60
+				60 60 60 60 60 60 60 60
+				60 60 60 60 60 60 60 60
+				60 60 60 60 60 60 60 60
+				60 60 60 60 60 60 60 60
+				60 60 60 60 60 60 60 60
+				60 60 60 60 60 60 60 60
+				60 60 60 60 60 60 60 60
+				60 60 60 60 60 60 60 60
+				60 60 60 60 60 60 60 60
+				60 60 60 60 60 60 60 60
+				60 60 60 60 60 60 60 60
+				60 60 60 60 60 60 60 60
+				60 60 60 60 60 60 60 60
+				60 60 60 60 60 60 60 60
+				60 60 60 60 60 60 60 60
+				60 60 60 60 60 60 60 60
+				60 60 60 60 60 60 60 60
+				60 60 60 60 60 60 60 60
+				60 60 60 60 60 60 60 60
+				60 60 60 60 60 60 60 60
+				60 60 60 60 60 60 60 60
+				60 60 60 60 60 60 60 60
+				60 60 60 60 60 60 60 60
+				60 60 60 60 60 60 60 60
+				60 60 60 60 60 60 60 60
+				60 60 60 60 60 60 60 60
+				60 60 60 60 60 60 60 60
+				60 60 60 60 60 60 60 60
+				60 60 60 60 60 60 60 60
+				60 60 60 60 60 60 60 60
+				60 60 60 60 60 60 60 60
+				60 60 60 60 60 60 60 60
+				60 60 60 60 60 60 60 60
+				60 60 60 60 60 60 60 60
+				60 60 60 60 60 60 60 60
+				60 60 60 60 60 60 60 60
+				60 60 60 60 60 60 60 60
+				60 60 60 60 60 60 60 60
+				60 60 60 60 60 60 60 60
+				60 60 60 60 60 60 60 60
+				60 60 60 60 60 60 60 60
+				60 60 60 60 60 60 60 60
+				60 60 60 60 60 60 60 60
+				60 60 60 60 60 60 60 60
+				60 60 60 60 60 60 60 60
+				60 60 60 60 60 60 60 60
+				60 60 60 60 60 60 60 60
+				60 60 60 60 60 60 60 60
+				60 60 60 60 60 60 60 60
+				60 60 60 60 60 60 60 60
+				60 60 60 60 60 60 60 60
+				60 60 60 60 60 60 60 60
+				60 60 60 60 60 60 60 60
+				60 60 60 60 60 60 60 60
+				60 60 60 60 60 60 60 60
+				60 60 60 60 60 60 60 60
+				60 60 60 60 60 60 60 60
+				60 60 60 60 60 60 60 60
+				60 60 60 60 60 60 60 60
+				60 60 60 60 60 60 60 60
+				60 60 60 60 60 60 60 60
+				60 60 60 60 60 60 60 60
+				60 60 60 60 60 60 60 60
+				60 60 60 60 60 60 60 60
+				60 60 60 60 60 60 60 60
+				60 60 60 60 60 60 60 60
+				60 60 60 60 60 60 60 60
+				60 60 60 60 60 60 60 60
+				60 60 60 60 60 60 60 60
+				60 60 60 60 60 60 60 60
+				60 60 60 60 60 60 60 60
+				60 60 60 60 60 60 60 60
+				60 60 60 60 60 60 60 60
+				60 60 60 60 60 60 60 60
+				60 60 60 60 60 60 60 60
+				60 60 60 60 60 60 60 60
+				60 60 60 60 60 60 60 60
+				60 60 60 60 60 60 60 60
+				60 60 60 60 60 60 60 60
+				60 60 60 60 60 60 60 60
+				60 60 60 60 60 60 60 60
+				60 60 60 60 60 60 60 60
+				60 60 60 60 60 60 60 60
+				60 60 60 60 60 60 60 60
+				60 60 60 60 60 60 60 60
+				60 60 60 60 60 60 60 60
+				60 60 60 60 60 60 60 60
+				60 60 60 60 60 60 60 60
+				60 60 60 60 60 60 60 60
+				60 60 60 60 60 60 60 60
+				60 60 60 60 60 60 60 60
+				60 60 60 60 60 60 60 60
+				60 60 60 60 60 60 60 60
+				60 60 60 60 60 60 60 60
+				60 60 60 60 60 60 60 60
+				60 60 60 60 60 60 60 60
+				60 60 60 60 60 60 60 60
+				60 60 60 60 60 60 60 60
+				60 60 60 60 60 60 60 60
+				60 60 60 60 60 60 60 60
+				60 60 60 60 60 60 60 60
+				60 60 60 60 60 60 60 60
+				60 60 60 60 60 60 60 60
+				60 60 60 60 60 60 60 60
+				60 60 60 60 60 60 60 60
+				60 60 60 60 60 60 60 60
+				60 60 60 60 60 60 60 60
+				60 60 60 60 60 60 60 60
+				60 60 60 60 60 60 60 60
+				60 60 60 60 60 60 60 60
+				60 60 60 60 60 60 60 60
+				60 60 60 60 60 60 60 60
+				60 60 60 60 60 60 60 60
+				60 60 60 60 60 60 60 60
+				60 60 60 60>;
+		pt11_lo_limits_row_02 = <38>;
+		pt11_lo_limits_cols_02 = <38>;
+		pt11_lo_limits_02 = <0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4
+				0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4
+				0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4
+				0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4
+				0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4
+				0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4
+				0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4
+				0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4
+				0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4
+				0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4
+				0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4
+				0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4
+				0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4
+				0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4
+				0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4
+				0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4
+				0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4
+				0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4
+				0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4
+				0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4
+				0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4
+				0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4
+				0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4
+				0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4
+				0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4
+				0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4
+				0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4
+				0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4
+				0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4
+				0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4
+				0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4
+				0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4
+				0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4
+				0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4
+				0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4
+				0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4
+				0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4
+				0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4
+				0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4
+				0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4
+				0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4
+				0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4
+				0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4
+				0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4
+				0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4
+				0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4
+				0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4
+				0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4
+				0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4
+				0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4
+				0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4
+				0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4
+				0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4
+				0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4
+				0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4
+				0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4
+				0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4
+				0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4
+				0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4
+				0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4
+				0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4
+				0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4
+				0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4
+				0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4
+				0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4
+				0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4
+				0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4
+				0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4
+				0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4
+				0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4
+				0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4
+				0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4
+				0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4
+				0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4
+				0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4
+				0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4
+				0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4
+				0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4
+				0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4
+				0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4
+				0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4
+				0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4
+				0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4
+				0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4
+				0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4
+				0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4
+				0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4
+				0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4
+				0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4
+				0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4
+				0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4
+				0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4
+				0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4
+				0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4
+				0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4
+				0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4
+				0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4
+				0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4
+				0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4
+				0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4
+				0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4
+				0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4
+				0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4
+				0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4
+				0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4
+				0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4
+				0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4
+				0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4
+				0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4
+				0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4
+				0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4
+				0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4
+				0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4
+				0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4
+				0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4
+				0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4
+				0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4
+				0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4
+				0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4
+				0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4
+				0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4
+				0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4
+				0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4
+				0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4
+				0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4
+				0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4
+				0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4
+				0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4
+				0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4
+				0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4
+				0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4
+				0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4
+				0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4
+				0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4
+				0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4
+				0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4
+				0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4
+				0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4
+				0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4
+				0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4
+				0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4
+				0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4
+				0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4
+				0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4
+				0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4
+				0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4
+				0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4
+				0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4
+				0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4
+				0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4
+				0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4
+				0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4
+				0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4
+				0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4
+				0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4
+				0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4
+				0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4
+				0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4
+				0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4
+				0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4
+				0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4
+				0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4
+				0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4
+				0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4
+				0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4
+				0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4
+				0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4
+				0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4
+				0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4
+				0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4
+				0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4
+				0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4
+				0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4
+				0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4
+				0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4
+				0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4
+				0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4
+				0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4
+				0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4
+				0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4
+				0xffffffc4 0xffffffc4 0xffffffc4 0xffffffc4>;
+	};
+};
+
+&pio {
+	ctp_pins_default: eint0default {
+	};
+
+	ctp_pins_eint_as_int: ctp_eint@0 {
+		pins_cmd_dat {
+			pinmux = <PINMUX_GPIO9__FUNC_GPIO9>;
+			slew-rate = <0>;
+		};
+	};
+
+	ctp_pins_eint_output0: eintoutput0 {
+		pins_cmd_dat {
+			pinmux = <PINMUX_GPIO9__FUNC_GPIO9>;
+			slew-rate = <1>;
+			output-low;
+		};
+	};
+
+	ctp_pins_eint_output1: eintoutput1 {
+		pins_cmd_dat {
+			pinmux = <PINMUX_GPIO9__FUNC_GPIO9>;
+			slew-rate = <1>;
+			output-high;
+		};
+	};
+
+	ctp_pins_rst_output0: rstoutput0 {
+		pins_cmd_dat {
+			pinmux = <PINMUX_GPIO152__FUNC_GPIO152>;
+			slew-rate = <1>;
+			output-low;
+		};
+	};
+
+	ctp_pins_rst_output1: rstoutput1 {
+		pins_cmd_dat {
+			pinmux = <PINMUX_GPIO152__FUNC_GPIO152>;
+			slew-rate = <1>;
+			output-high;
+		};
+	};
+};
+
+&u2port0 {
+	mediatek,eye-vrt = <5>;
+	mediatek,eye-term = <5>;
+	mediatek,rev6 = <1>;
+	mediatek,eye-vrt-host = <5>;
+	mediatek,eye-term-host = <5>;
+	mediatek,rev6-host = <1>;
+};
+
+&i2c5 {
+	#address-cells = <1>;
+	#size-cells = <0>;
+	clock-frequency = <400000>;
+	mediatek,use-open-drain;
+
+	rt1711_typec: usb_type_c@4e {
+		compatible = "richtek,rt1711h";
+		reg = <0x4e>;
+		status = "okay";
+		rt-tcpc,name = "type_c_port0";
+		rt-tcpc,role_def = <5>;
+		rt-tcpc,rp_level = <2>;
+		rt-tcpc,vconn_supply = <1>;
+		rt-tcpc,notifier_supply_num = <3>;
+		rt1711pd,intr_gpio = <&pio 69 0>;
+		rt1711pd,intr_gpio_num = <69>;
+
+		pd-data {
+			pd,vid = <10703>;
+			pd,pid = <5905>;
+			pd,source-cap-ext = <387000783 0 0 0 0 33554432>;
+			pd,mfrs = "RichtekTCPC";
+			pd,charging_policy = <49>;
+			pd,source-pdo-size = <1>;
+			pd,source-pdo-data = <102450>;
+			pd,sink-pdo-size = <1>;
+			pd,sink-pdo-data = <184520>;
+			pd,id-vdo-size = <6>;
+			pd,id-vdo-data = <0xd14029cf 0 386990080 1098907648 0 562036736>;
+			bat,nr = <1>;
+			pd,country_nr = <0>;
+
+			bat-info0 {
+				bat,vid = <10703>;
+				bat,pid = <5905>;
+				bat,mfrs = "bat1";
+				bat,design_cap = <3000>;
+			};
+		};
+
+		dpm_caps {
+			local_dr_power;
+			local_dr_data;
+			local_usb_comm;
+			local_no_suspend;
+			local_vconn_supply;
+			attemp_enter_dp_mode;
+			attemp_discover_cable;
+			attemp_discover_id;
+			pr_check = <0>;
+			dr_check = <0>;
+		};
+
+		displayport {
+			1st_connection = "dfp_d";
+			2nd_connection = "dfp_d";
+			signal,dp_v13;
+			typec,receptacle;
+
+			ufp_d {
+			};
+
+			dfp_d {
+				pin_assignment,mode_c;
+				pin_assignment,mode_d;
+				pin_assignment,mode_e;
+			};
+		};
+	};
+};
+
+&i2c6 {
+	#address-cells = <1>;
+	#size-cells = <0>;
+
+	switch_chg: sc-swchg@6b {
+		compatible = "mediatek,sgm41516d", "southchip,sc8950";
+		reg = <0x6b>;
+		status = "okay";
+		sc8950,intr_gpio = <&pio 4 0>;
+		sgm41516d,intr_gpio_num = <4>;
+		sgm41516d,intr_gpio = <&pio 4 0>;
+		interrupts-extended = <&pio 4 2>;
+		phys = <&u2port0 3>;
+		phy-names = "usb2-phy";
+		usb = <&usb>;
+		chg_name = "primary_chg";
+		chg_alias_name = "switch_chg";
+
+		otg_vbus: usb-otg-vbus {
+			regulator-compatible = "usb-otg-vbus";
+			regulator-name = "usb-otg-vbus";
+			regulator-min-microvolt = <4850000>;
+			regulator-max-microvolt = <5300000>;
+			regulator-min-microamp = <500000>;
+			regulator-max-microamp = <2000000>;
+		};
+	};
+};
+
+&mtk_ctd {
+	bc12 = <&switch_chg>;
+	bc12_sel = <0>;
+	status = "okay";
+};
+
+&charger {
+	charger = <&switch_chg>;
+};
+
+&mtk_gauge {
+	charger = <&switch_chg>;
+};
+
+&odm {
+	tran_battery: tran_battery {
+		compatible = "tran,chg_fun";
+		status = "okay";
+		bootmode = <&chosen>;
+		enable_pcb_tml;
+		pcb_temp_step_one = <41000>;
+		pcb_cur_step_one = <200>;
+		pcb_temp_step_two = <44000>;
+		pcb_cur_step_two = <700>;
+		pcb_min_chg_cur = <1200000>;
+		jeita_below_t0_chg_cur = <0>;
+		jeita_t0_to_t1_chg_cur = <1000000>;
+		jeita_t2_to_t3_chg_cur = <2000000>;
+		jeita_t3_to_t4_chg_cur = <2000000>;
+		jeita_above_t4_chg_cur = <0>;
+		jeita_below_t0_input_cur = <1500000>;
+		jeita_t0_to_t1_input_cur = <1500000>;
+		jeita_t2_to_t3_input_cur = <2100000>;
+		jeita_t3_to_t4_input_cur = <2100000>;
+		jeita_above_t4_input_cur = <1000000>;
+		md_pa_temp_thres = <55000>;
+		md_pa_temp_thres_minus_x_degree = <52000>;
+		md_pa_current_limit = <1000000>;
+		md_pa_input_current_limit = <1000000>;
+	};
+
+	tran_battery_aging: tran_battery_aging {
+		compatible = "tran,chg_aging";
+		status = "okay";
+		battery_aging_module0 = <0>;
+		battery_aging_module1 = <0>;
+		battery_aging_module2 = <0>;
+		battery_aging_module3 = <0>;
+	};
+
+	tran_otg: tran_otg {
+		compatible = "tran,otg_fun";
+		pinctrl-names = "otg_gpio_init", "otg_gpio_low", "otg_gpio_high", "meta_gpio_init", "meta_gpio_low", "meta_gpio_high", "otg_dcp_low", "otg_dcp_high", "otg_vchg_en_low", "otg_vchg_en_high", "otg_ovp1_en_low", "otg_ovp1_en_high";
+		pinctrl-0 = <&gpio_otg>;
+		pinctrl-1 = <&gpio_otg_low>;
+		pinctrl-2 = <&gpio_otg_high>;
+		pinctrl-3 = <&gpio_meta>;
+		pinctrl-4 = <&gpio_meta_low>;
+		pinctrl-5 = <&gpio_meta_high>;
+		pinctrl-6 = <&otg_dcp_low>;
+		pinctrl-7 = <&otg_dcp_high>;
+		pinctrl-8 = <&otg_vchg_en_low>;
+		pinctrl-9 = <&otg_vchg_en_high>;
+		pinctrl-10 = <&otg_ovp1_en_low>;
+		pinctrl-11 = <&otg_ovp1_en_high>;
+	};
+};
+
+&pio {
+	gpio_otg: otg_init {
+		pins_cmd_dat {
+			pinmux = <PINMUX_GPIO26__FUNC_GPIO26>;
+			slew-rate = <1>;
+		};
+	};
+
+	gpio_otg_low: otg_low {
+		pins_cmd_dat {
+			pinmux = <PINMUX_GPIO26__FUNC_GPIO26>;
+			slew-rate = <1>;
+			output-low;
+		};
+	};
+
+	gpio_otg_high: otg_high {
+		pins_cmd_dat {
+			pinmux = <PINMUX_GPIO26__FUNC_GPIO26>;
+			slew-rate = <1>;
+			output-high;
+		};
+	};
+
+	gpio_meta: meta_init {
+		pins_cmd_dat {
+			pinmux = <PINMUX_GPIO24__FUNC_GPIO24>;
+			slew-rate = <1>;
+		};
+	};
+
+	gpio_meta_low: meta_low {
+		pins_cmd_dat {
+			pinmux = <PINMUX_GPIO24__FUNC_GPIO24>;
+			slew-rate = <1>;
+			output-low;
+		};
+	};
+
+	gpio_meta_high: meta_high {
+		pins_cmd_dat {
+			pinmux = <PINMUX_GPIO24__FUNC_GPIO24>;
+			slew-rate = <1>;
+			output-high;
+		};
+	};
+
+	otg_dcp_low: odcp_low {
+		pins_cmd_dat {
+			pinmux = <PINMUX_GPIO14__FUNC_GPIO14>;
+			slew-rate = <1>;
+			output-low;
+		};
+	};
+
+	otg_dcp_high: odcp_high {
+		pins_cmd_dat {
+			pinmux = <PINMUX_GPIO14__FUNC_GPIO14>;
+			slew-rate = <1>;
+			output-high;
+		};
+	};
+
+	otg_vchg_en_low: 154_low {
+		pins_cmd_dat {
+			pinmux = <PINMUX_GPIO154__FUNC_GPIO154>;
+			slew-rate = <1>;
+			output-low;
+		};
+	};
+
+	otg_vchg_en_high: 154_high {
+		pins_cmd_dat {
+			pinmux = <PINMUX_GPIO154__FUNC_GPIO154>;
+			slew-rate = <1>;
+			output-high;
+		};
+	};
+
+	otg_ovp1_en_low: 153_low {
+		pins_cmd_dat {
+			pinmux = <PINMUX_GPIO153__FUNC_GPIO153>;
+			slew-rate = <1>;
+			output-low;
+		};
+	};
+
+	otg_ovp1_en_high: 153_high {
+		pins_cmd_dat {
+			pinmux = <PINMUX_GPIO153__FUNC_GPIO153>;
+			slew-rate = <1>;
+			output-high;
+		};
+	};
+};
+
+&pdc {
+	pd_vbus_upper_bound = <9000000>;
+	min_charger_voltage = <4600000>;
+	sc_input_current = <2000000>;
+	sc_charger_current = <3000000>;
+	ibus_err = <14>;
+	vsys_watt = <5000000>;
+};
+
+&pe2 {
+	pe20_ichg_level_threshold = <1000000>;
+	ta_start_battery_soc = <0>;
+	ta_stop_battery_soc = <90>;
+	min_charger_voltage = <4600000>;
+	cable_imp_threshold = <699>;
+	vbat_cable_imp_threshold = <3900000>;
+	sc_input_current = <2000000>;
+	sc_charger_current = <3000000>;
+	dcs_input_current = <3200000>;
+	dcs_chg1_charger_current = <1500000>;
+	dcs_chg2_charger_current = <1500000>;
+	dual_polling_ieoc = <450000>;
+	slave_mivr_diff = <100000>;
+	vbat_threshold = <4350>;
+};
+
+&extcon_usb {
+	/* the port's 5 V: the OTG boost of the SC8950 charger. Without this link OTG devices get no power on 6.12 */
+	vbus-supply = <&otg_vbus>;
+	compatible = "mediatek,extcon-usb";
+	status = "okay";
+	charger = <&switch_chg>;
+	bootmode = <&chosen>;
+};
+
+&charger {
+	compatible = "mediatek,charger";
+	algorithm_name = "Basic";
+	charger = <&switch_chg>;
+	enable_sw_jeita;
+	enable_hvdcp20;
+	enable_tc30;
+	enable_pe_5;
+	power_path_support;
+	enable_ir_comp;
+	r_bat_comp = <30>;
+	v_comp_max = <40000>;
+	disable_pd_dual;
+	multi_battery_cv;
+	battery_cv = <4500000 4500000 4500000 4500000>;
+	max_charger_voltage = <6500000>;
+	dv2_charger_voltage_max = <11000000>;
+	min_charger_voltage = <4600000>;
+	ffc_battery_cv = <4530000>;
+	ffc_eoc = <690000>;
+	non_ffc_eoc = <210000>;
+	min_charger_voltage_1 = <4400000>;
+	min_charger_voltage_2 = <4200000>;
+	max_dmivr_charger_current = <1400000>;
+	usb_charger_current_suspend = <0>;
+	usb_charger_current_unconfigured = <70000>;
+	usb_charger_current_configured = <500000>;
+	usb_charger_current = <500000>;
+	ac_charger_current = <2200000>;
+	ac_charger_input_current = <2000000>;
+	non_std_ac_charger_current = <1200000>;
+	charging_host_charger_current = <1500000>;
+	apple_1_0a_charger_current = <650000>;
+	apple_2_1a_charger_current = <800000>;
+	ta_ac_charger_current = <3000000>;
+	jeita_temp_above_t4_cv = <4200000 4200000 4200000 4200000>;
+	jeita_temp_t3_to_t4_cv = <4200000 4200000 4200000 4200000>;
+	jeita_temp_t2_to_t3_cv = <4500000 4500000 4500000 4500000>;
+	jeita_temp_t1_to_t2_cv = <4500000 4500000 4500000 4500000>;
+	jeita_temp_t0_to_t1_cv = <4500000 4500000 4500000 4500000>;
+	jeita_temp_below_t0_cv = <4500000 4500000 4500000 4500000>;
+	temp_t4_thres = <55>;
+	temp_t4_thres_minus_x_degree = <50>;
+	temp_t3_thres = <45>;
+	temp_t3_thres_minus_x_degree = <44>;
+	temp_t2_thres = <15>;
+	temp_t2_thres_plus_x_degree = <16>;
+	temp_t1_thres = <1>;
+	temp_t1_thres_plus_x_degree = <1>;
+	temp_t0_thres = <1>;
+	temp_t0_thres_plus_x_degree = <1>;
+	temp_neg_10_thres = <2>;
+	enable_min_charge_temp;
+	min_charge_temp = <0>;
+	min_charge_temp_plus_x_degree = <1>;
+	max_charge_temp = <53>;
+	max_charge_temp_minus_x_degree = <52>;
+	chg1_ta_ac_charger_current = <1500000>;
+	chg2_ta_ac_charger_current = <1500000>;
+	slave_mivr_diff = <100000>;
+	dual_polling_ieoc = <450000>;
+	cable_imp_threshold = <699>;
+	vbat_cable_imp_threshold = <3900000>;
+	bif_threshold1 = <4250000>;
+	bif_threshold2 = <4300000>;
+	bif_cv_under_threshold2 = <4400000>;
+	pd_vbus_low_bound = <5000000>;
+	pd_vbus_upper_bound = <5000000>;
+	pd_ichg_level_threshold = <1000000>;
+	pd_stop_battery_soc = <80>;
+	ibus_err = <14>;
+	vsys_watt = <5000000>;
+	max_charging_time = <72000>;
+	dv2_chg_cv = <4530000 4530000 4530000 4530000>;
+	dv2_chg_eoc = <1020000>;
+	comp_ir = <25000>;
+	comp_iv = <64000>;
+};
+
+&lk_charger {
+	compatible = "mediatek,lk_charger";
+	enable_anime;
+	enable_pe_plus;
+	enable_pd20_reset;
+	power_path_support;
+	max_charger_voltage = <10500000>;
+	fast_charge_voltage = <2500000>;
+	usb_charger_current = <500000>;
+	ac_charger_current = <1000000>;
+	ac_charger_input_current = <1000000>;
+	non_std_ac_charger_current = <500000>;
+	charging_host_charger_current = <1000000>;
+	ta_ac_charger_current = <1000000>;
+	pd_charger_current = <500000>;
+	cur_threshold = <500000>;
+	temp_t4_threshold = <50>;
+	temp_t3_threshold = <45>;
+	temp_t2_threshold = <15>;
+	temp_t1_threshold = <0>;
+};
+
+&i2c9 {
+	sc8548-charger@6a {
+		compatible = "sc,sc8548-standalone";
+		reg = <0x6a>;
+		sc8548,intr = <&pio 0 0>;
+		chg_name = "primary_dvchg";
+		sc,sc8548,bat-ovp-disable = <0>;
+		sc,sc8548,bus-ovp-disable = <0>;
+		sc,sc8548,bus-ocp-disable = <0>;
+		sc,sc8548,bat-ovp-threshold = <4575>;
+		sc,sc8548,bat-ocp-threshold = <9000>;
+		sc,sc8548,bus-ovp-threshold = <11000>;
+		sc,sc8548,bus-ocp-threshold = <5000>;
+		sc,sc8548,ac-ovp-threshold = <12000>;
+		sc,sc8548,sense-resistor-mohm = <5>;
+		status = "okay";
+	};
+};
+
+&i2c9 {
+	#address-cells = <1>;
+	#size-cells = <0>;
+
+	hl7139_chg: hl7138_master@5F {
+		compatible = "richtek,hl7139a";
+		status = "okay";
+		reg = <0x5f>;
+		rm_name = "hl7139";
+		rm_slave_addr = [55];
+		hl7139a,intr = <&pio 0 0>;
+
+		standalone {
+			chg_name = "primary_dvchg";
+			vbatovp = <4550000>;
+			ibatocp = <7100000>;
+			vbusovp = <11000000>;
+			ibusocp = <4250000>;
+			vacovp = <11000000>;
+			wdt = <30000000>;
+			ibat_rsense = <1>;
+			gpp_conf = <0>;
+			vbat_reg_dis;
+			ibat_reg_dis;
+			iin_reg_dis;
+			track_ov_dis;
+			track_uv_dis;
+			vbatovp_dis;
+			ibatocp_dis;
+			ibusocp_dis;
+		};
+
+		master {
+			chg_name = "primary_dvchg";
+			vbatovp = <4500000>;
+			ibatocp = <6100000>;
+			vbusovp = <11000000>;
+			ibusocp = <4250000>;
+			vacovp = <11000000>;
+			wdt = <30000000>;
+			ibat_rsense = <1>;
+			state_chg_i_masked = <0>;
+			reg_i_masked = <0>;
+			ts_temp_i_masked = <0>;
+			v_ok_i_masked = <0>;
+			cur_i_masked = <0>;
+			short_i_masked = <0>;
+			wdog_i_masked = <0>;
+			protocol_i_masked = <0>;
+			vbat_reg_dis;
+			ibat_reg_dis;
+			iin_reg_dis;
+			track_ov_dis;
+			track_uv_dis;
+			ibatocp_dis;
+			tsbusotp_dis;
+			tsbatotp_dis;
+			tsbusadc_dis;
+			tsbatadc_dis;
+		};
+	};
+};
+
+&odm {
+	usb_switch: usb_switch {
+		compatible = "tran,usb_switch";
+		switch_built_in_ic;
+		charger = <&switch_chg>;
+		status = "okay";
+	};
+
+	pca_rfc_ta {
+		compatible = "richtek,pca_rfc_ta";
+		status = "okay";
+		adapter_name = "rfc_adapter";
+		vta_step = <20>;
+		ita_step = <30>;
+		ita_gap_per_vstep = <20>;
+		ita_gap_cv_mode = <100>;
+		pwr_lmt;
+		support_meas_cap;
+		support_status;
+	};
+};
+
+&i2c9 {
+	clock-frequency = <100000>;
+
+	rfc_ta@1b {
+		compatible = "richtek,rfc_ta";
+		reg = <0x1b>;
+		status = "okay";
+	};
+};
+
+&pe5 {
+	compatible = "mediatek,charger,pe5";
+	charger = <&switch_chg>;
+	gauge = <&mtk_gauge>;
+	polling_interval = <10000>;
+	ta_cv_ss_repeat_tmin = <25>;
+	vbat_cv = <4530>;
+	start_soc_min = <0>;
+	start_soc_max = <95>;
+	start_vbat_max = <4500>;
+	idvchg_term = <500>;
+	idvchg_step = <50>;
+	ult_lt_vbat_cv = <4500>;
+	ita_level = <4000 3500 2000 1500>;
+	rcable_level = <350 400 450 550>;
+	ita_level_dual = <4600 3700 3400 3000>;
+	rcable_level_dual = <230 350 450 550>;
+	idvchg_ss_init = <1000>;
+	idvchg_ss_step = <250>;
+	idvchg_ss_step1 = <100>;
+	idvchg_ss_step2 = <50>;
+	idvchg_ss_step1_vbat = <4000>;
+	idvchg_ss_step2_vbat = <4200>;
+	ta_blanking = <400>;
+	swchg_aicr = <0>;
+	swchg_ichg = <1200>;
+	swchg_aicr_ss_init = <400>;
+	swchg_aicr_ss_step = <200>;
+	swchg_off_vbat = <4300>;
+	force_ta_cv_vbat = <4300>;
+	chg_time_max = <36000>;
+	tta_level_def = <0 0 0 0 0 0 0 0
+				0 0 0 0 25 70 80 90
+				95>;
+	tta_curlmt = <0 0 0 0 0 0 0 0
+				0 0 0 0 0 150 300 450
+				0xffffffff>;
+	tta_recovery_area = <3>;
+	tbat_level_def = <10 10 10 15 25 25 25 25
+				25 25 25 25 25 40 42 43
+				45>;
+	tbat_curlmt = <0xffffffff 0xffffffff 0xffffffff 0 0 0 0 0
+				0 0 0 0 0 350 500 750
+				0xffffffff>;
+	tbat_recovery_area = <1>;
+	tdvchg_level_def = <0 0 0 5 25 25 25 25
+				25 25 25 25 25 70 75 80
+				85>;
+	tdvchg_curlmt = <0xffffffff 0xffffffff 0xffffffff 300 0 0 0 0
+				0 0 0 0 0 150 300 450
+				0xffffffff>;
+	tdvchg_recovery_area = <3>;
+	tswchg_level_def = <0 0 0 5 25 25 25 25
+				25 25 25 25 25 65 70 75
+				80>;
+	tswchg_curlmt = <0xffffffff 0xffffffff 0xffffffff 200 0 0 0 0
+				0 0 0 0 0 200 300 400
+				0xffffffff>;
+	tswchg_recovery_area = <3>;
+	tbat_level_def_0 = <10 10 10 15 25 33 34 35
+				36 37 38 39 40 41 42 43
+				45>;
+	tbat_curlmt_0 = <0xffffffff 0xffffffff 0xffffffff 0 0 700 800 900
+				1000 1100 1200 1300 1500 1700 2000 2350
+				0xffffffff>;
+	tbat_level_def_1 = <10 10 10 15 25 31 32 33
+				34 35 36 37 38 39 41 44
+				45>;
+	tbat_curlmt_1 = <0xffffffff 0xffffffff 0xffffffff 0 0 1100 1200 1300
+				1400 1500 1600 1700 1900 2100 2300 2700
+				0xffffffff>;
+	tbat_level_def_2 = <10 10 10 15 25 31 32 33
+				34 35 36 37 38 39 40 44
+				45>;
+	tbat_curlmt_2 = <0xffffffff 0xffffffff 0xffffffff 0 0 1400 1500 1600
+				1700 1800 1900 2000 2100 2200 2300 2700
+				0xffffffff>;
+	tpcb_level_def = <0 0 0 0 25 25 25 25
+				25 25 25 25 25 40 42 44
+				90>;
+	tpcb_curlmt = <0 0 0 0 0 0 0 0
+				0 0 0 0 0 1000 1800 2200
+				0xffffffff>;
+	tpcb_level_def_0 = <0 0 0 0 25 25 25 25
+				25 25 25 25 25 42 44 46
+				90>;
+	tpcb_curlmt_0 = <0 0 0 0 0 0 0 0
+				0 0 0 0 0 1000 1800 2200
+				0xffffffff>;
+	tpcb_level_def_1 = <0 0 0 0 25 25 25 25
+				25 25 25 25 25 38 40 42
+				90>;
+	tpcb_curlmt_1 = <0 0 0 0 0 0 0 0
+				0 0 0 0 0 1000 1800 2200
+				0xffffffff>;
+	tpcb_level_def_2 = <0 0 0 0 25 25 25 25
+				25 25 25 25 25 26 35 40
+				90>;
+	tpcb_curlmt_2 = <0 0 0 0 0 0 0 0
+				0 0 0 0 0 2000 2400 2600
+				0xffffffff>;
+	tpcb_recovery_area = <1>;
+	ifod_threshold = <200>;
+	rsw_min = <20>;
+	ircmp_rbat = <40>;
+	ircmp_vclamp = <0>;
+	vta_cap_min = <6800>;
+	vta_cap_max = <10500>;
+	ita_cap_min = <1000>;
+	ibat_max = <8500>;
+	cv_reduce_step = <3>;
+	support_ta = "rfc_adapter", "pd_adapter";
+	allow_not_check_ta_status;
+	vbat_threshold = <4200>;
+	project_power = <45>;
+	lcd_on_ita = <2000>;
+	rechg_ab_h = <43 0xffffffff 0xffffffff 0xffffffff 0xffffffff 0xffffffff>;
+	rechg_ab_l = <15 0xffffffff 0xffffffff 0xffffffff 0xffffffff 0xffffffff>;
+	dv2_ab_dev = <0 0 0 0 0 0>;
+	dv2_ffc_vbat = <4200 4500 4530 4530 4530>;
+	dv2_ffc_ibat = <4000 4000 2500 2500 2500>;
+	dv2_support_ult_lt;
+	dv2_ffc_ult_lt_level = <10 10 10 10>;
+	dv2_ffc_vbat_low_ult_lt_0 = <4500 4500 4500 4500>;
+	dv2_ffc_vbat_mid_ult_lt_0 = <4500 4500 4500 4500>;
+	dv2_ffc_vbat_high_ult_lt_0 = <4500 4500 4500 4500>;
+	dv2_ffc_ibat_low_ult_lt_0 = <2500 2500 2500 2500>;
+	dv2_ffc_ibat_mid_ult_lt_0 = <2500 2500 2500 2500>;
+	dv2_ffc_ibat_high_ult_lt_0 = <2500 2500 2500 2500>;
+	dv2_ffc_vbat_low = <4200 4200 4200 4200>;
+	dv2_ffc_ibat_low = <4000 4000 4000 4000>;
+	dv2_ffc_vbat_mid = <4500 4500 4500 4500>;
+	dv2_ffc_ibat_mid = <3200 3200 3200 3200>;
+	dv2_ffc_vbat_high = <4530 4530 4530 4530>;
+	dv2_ffc_ibat_high = <2500 2500 2500 2500>;
+	dv2_ffc_vbat_high_ext1 = <4530 4530 4530 4530>;
+	dv2_ffc_ibat_high_ext1 = <2500 2500 2500 2500>;
+	dv2_ffc_vbat_high_ext2 = <4530 4530 4530 4530>;
+	dv2_ffc_ibat_high_ext2 = <2500 2500 2500 2500>;
+	dv2_ffc_vbat_low_lt = <4200 4200 4200 4200>;
+	dv2_ffc_ibat_low_lt = <4000 4000 4000 4000>;
+	dv2_ffc_vbat_mid_lt = <4500 4500 4500 4500>;
+	dv2_ffc_ibat_mid_lt = <3200 3200 3200 3200>;
+	dv2_ffc_vbat_high_lt = <4530 4530 4530 4530>;
+	dv2_ffc_ibat_high_lt = <2500 2500 2500 2500>;
+	dv2_ffc_vbat_high_ext1_lt = <4530 4530 4530 4530>;
+	dv2_ffc_ibat_high_ext1_lt = <2500 2500 2500 2500>;
+	dv2_ffc_vbat_high_ext2_lt = <4530 4530 4530 4530>;
+	dv2_ffc_ibat_high_ext2_lt = <2500 2500 2500 2500>;
+};
+
+&gpio_usage_mapping {
+	GPIO_SIM1_HOT_PLUG = <&pio 23 0>;
+	GPIO_SIM1_SCLK = <&pio 77 0>;
+	GPIO_SIM1_SRST = <&pio 78 0>;
+	GPIO_SIM1_SIO = <&pio 79 0>;
+	GPIO_SIM2_SCLK = <&pio 80 0>;
+	GPIO_SIM2_SRST = <&pio 81 0>;
+	GPIO_SIM2_SIO = <&pio 82 0>;
+};
+
+&gpio {
+	gpio_init_default = <0 0 0 0 1 0 1 1
+				0 0 0 1 0 1 2 0
+				0 0 1 0 1 3 0 1
+				0 1 0 1 4 0 0 0
+				1 0 1 5 0 0 0 1
+				0 1 6 0 1 0 1 0
+				1 7 0 0 0 1 1 1
+				8 0 0 0 1 0 1 9
+				0 0 0 1 1 1 10 0
+				1 0 1 0 0 11 0 0
+				0 1 1 1 12 0 0 0
+				1 0 1 13 0 0 0 1
+				0 1 14 0 1 0 1 0
+				0 15 0 1 0 1 0 0
+				16 0 1 0 1 0 0 17
+				0 1 0 1 0 0 18 0
+				1 0 1 0 0 19 0 1
+				0 1 0 0 20 0 1 0
+				1 0 0 21 0 0 0 0
+				0 0 22 0 1 0 1 0
+				0 23 1 0 0 1 1 0
+				24 0 0 0 1 1 0 25
+				2 0 0 1 1 1 26 2
+				0 0 1 0 1 27 1 1
+				0 1 0 1 28 1 0 0
+				1 1 1 29 1 0 0 0
+				0 1 30 1 0 0 1 1
+				0 31 1 0 0 1 1 0
+				32 1 0 0 1 0 0 33
+				1 0 0 1 0 0 34 6
+				0 0 1 0 0 35 6 0
+				0 1 0 0 36 6 0 0
+				0 0 0 37 6 0 0 1
+				0 0 38 2 0 0 0 0
+				1 39 2 0 0 0 0 1
+				40 2 0 0 0 0 1 41
+				2 0 0 1 0 1 42 0
+				0 0 1 1 0 43 0 1
+				0 1 0 0 44 0 1 1
+				1 0 0 45 0 0 0 0
+				0 0 46 4 0 0 1 0
+				0 47 4 0 0 1 0 0
+				48 4 0 0 0 0 0 49
+				4 0 0 1 0 0 50 0
+				0 0 0 0 1 51 0 1
+				0 1 0 1 52 0 0 0
+				0 0 1 53 0 0 0 0
+				0 1 54 0 1 0 1 0
+				0 55 0 1 0 1 0 0
+				56 0 0 0 1 0 0 57
+				0 0 0 1 0 0 58 0
+				0 0 1 0 0 59 0 0
+				0 1 0 0 60 0 0 0
+				1 0 0 61 0 0 0 1
+				0 0 62 0 0 0 1 0
+				0 63 0 0 0 1 0 0
+				64 0 0 0 1 0 0 65
+				0 1 0 1 0 0 66 1
+				0 0 1 1 0 67 1 0
+				0 1 1 0 68 5 0 0
+				1 0 1 69 0 0 0 1
+				1 1 70 0 0 0 1 0
+				1 77 1 0 0 0 0 1
+				78 1 0 0 0 0 1 79
+				1 0 0 1 1 1 80 1
+				0 0 0 0 1 81 1 0
+				0 0 0 1 82 1 0 0
+				1 1 1 83 1 0 0 1
+				0 1 84 1 0 0 1 0
+				1 85 0 1 0 1 0 1
+				86 1 0 0 1 0 0 87
+				1 0 0 1 0 0 88 1
+				0 0 1 0 0 89 1 0
+				0 1 0 0 90 1 0 0
+				1 0 0 91 1 0 0 1
+				0 0 92 1 0 0 1 0
+				0 93 1 0 0 1 0 0
+				94 1 0 0 1 0 0 95
+				1 0 0 1 0 0 96 1
+				0 0 1 0 0 97 1 0
+				0 1 0 0 98 1 0 0
+				1 0 0 99 1 0 0 1
+				0 0 100 1 0 0 1 0
+				0 101 1 0 0 1 0 0
+				102 1 0 0 1 0 0 103
+				1 0 0 1 0 0 104 1
+				0 0 0 0 0 105 1 0
+				0 1 0 0 106 1 0 0
+				1 0 0 107 1 0 0 1
+				0 0 108 1 0 0 1 0
+				0 109 1 0 0 1 0 0
+				110 1 0 0 1 0 0 111
+				1 0 0 0 0 0 112 1
+				0 0 0 0 0 113 1 0
+				0 1 0 0 114 1 0 0
+				0 0 0 115 1 0 0 1
+				0 0 116 1 0 0 0 0
+				0 117 1 0 0 1 0 0
+				118 1 0 0 0 0 0 119
+				1 0 0 1 0 0 120 0
+				0 0 1 0 0 121 0 0
+				0 1 0 0 122 1 0 0
+				0 0 0 123 1 0 0 0
+				0 0 124 1 0 0 1 0
+				0 125 1 0 0 1 0 0
+				126 1 0 0 1 0 0 127
+				1 0 0 1 0 0 128 1
+				0 0 1 0 0 129 1 0
+				0 1 0 0 130 1 0 0
+				1 1 1 131 1 0 0 1
+				1 1 132 2 0 0 1 1
+				0 133 2 0 0 1 1 0
+				134 1 0 0 1 1 1 135
+				1 0 0 1 1 1 136 1
+				0 0 1 1 1 137 1 0
+				0 1 1 1 138 1 0 0
+				1 1 1 139 1 0 0 1
+				1 1 140 1 0 0 1 1
+				1 141 1 0 0 1 1 1
+				142 1 0 0 1 1 1 143
+				1 0 0 1 1 1 144 1
+				0 0 1 1 1 145 1 0
+				0 1 1 1 146 1 0 0
+				1 1 1 147 1 0 0 1
+				1 1 148 1 0 0 1 1
+				1 149 1 0 0 1 1 1
+				150 0 1 0 1 0 1 151
+				0 1 0 1 0 1 152 0
+				1 0 1 0 1 153 0 1
+				0 1 0 1 154 0 1 0
+				1 0 1 155 0 1 0 1
+				0 1 156 0 1 0 1 0
+				1 157 0 1 0 1 0 1
+				158 0 0 0 1 0 0 159
+				0 1 0 1 0 0 160 1
+				0 0 0 0 1 161 1 0
+				0 0 0 1 162 1 0 0
+				0 0 1 163 1 0 0 1
+				0 1 164 1 0 0 0 0
+				1 165 1 0 0 0 0 1
+				166 1 0 0 0 0 1 167
+				1 0 0 1 0 1 168 1
+				0 0 0 0 0 169 1 0
+				0 0 0 1 170 1 0 0
+				0 0 1 171 1 0 0 0
+				0 1 172 1 0 0 0 0
+				1 173 1 0 0 1 0 1
+				174 1 0 0 1 0 1 175
+				1 0 0 1 0 1 176 1
+				0 0 1 0 1 177 1 0
+				0 1 0 0 178 1 0 0
+				1 0 0 179 1 0 0 1
+				0 0 180 1 0 0 1 0
+				0 181 1 0 0 1 0 0
+				182 1 0 0 1 0 0 183
+				1 0 0 1 0 0 184 1
+				0 0 1 0 0 185 1 0
+				0 1 0 0 186 1 0 0
+				1 1 1 187 1 0 0 1
+				1 1 188 0 0 0 1 0
+				0 189 0 0 0 1 0 0
+				190 0 0 0 1 0 0 191
+				0 0 0 1 0 0 192 0
+				0 0 1 0 0 193 0 0
+				0 1 0 0 194 0 0 0
+				1 0 0 195 0 0 0 1
+				0 0 196 0 0 0 1 0
+				0 197 0 0 0 1 0 0
+				198 0 0 0 1 0 0 199
+				0 0 0 1 0 0 200 0
+				0 0 1 0 0 201 0 0
+				0 1 0 0 202 0 0 0
+				1 0 0 203 0 0 0 1
+				0 0 204 0 0 0 1 0
+				0 205 0 0 0 1 0 0
+				206 0 0 0 1 0 0 207
+				0 0 0 1 0 0 208 0
+				0 0 1 0 0 209 0 0
+				0 1 0 0 210 0 0 0
+				1 0 0 211 0 0 0 1
+				0 0 212 0 0 0 1 0
+				0 213 0 0 0 1 0 0
+				214 0 0 0 1 0 0 215
+				0 0 0 1 0 0 216 0
+				0 0 1 0 0 217 0 0
+				0 1 0 0 218 0 0 0
+				1 0 0 219 0 0 0 1
+				0 0 220 0 0 0 1 0
+				0 221 0 0 0 1 0 0>;
+};
+
+&msdc1_ins {
+	interrupt-parent = <&pio>;
+	interrupts = <7 4>;
+	deb-gpios = <&pio 7 0>;
+	debounce = <100000>;
+	status = "okay";
+};
+
+&touch {
+	interrupt-parent = <&pio>;
+	interrupts = <9 8>;
+	status = "okay";
+};
+
+&dsi_te {
+	interrupt-parent = <&pio>;
+	interrupts = <83 1>;
+	status = "okay";
+};
+
+&md1_sim1_hot_plug_eint {
+	compatible = "mediatek,md1_sim1_hot_plug_eint-eint";
+	interrupts = <0 8>;
+	debounce = <0 10000>;
+	dedicated = <0 0>;
+	src_pin = <0 1>;
+	sockettype = <0 0>;
+	status = "okay";
+};
+
+&keypad {
+	mediatek,key-debounce = <1024>;
+	mediatek,sw-pwrkey = <116>;
+	mediatek,hw-pwrkey = <8>;
+	mediatek,use-extend-type = <0>;
+	mediatek,hw-map-num = <72>;
+	mediatek,hw-init-map = <114 115 0 0 0 0 0 0
+				0 0 0 0 0 0 0 0
+				0 0 0 0 0 0 0 0
+				0 0 0 0 0 0 0 0
+				0 0 0 0 0 0 0 0
+				0 0 0 0 0 0 0 0
+				0 0 0 0 0 0 0 0
+				0 0 0 0 0 0 0 0
+				0 0 0 0 0 0 0 0>;
+	mediatek,pwrkey-eint-gpio = <0>;
+	mediatek,pwkey-gpio-din = <0>;
+	mediatek,hw-dl-key0 = <1>;
+	mediatek,hw-dl-key1 = <0>;
+	mediatek,hw-dl-key2 = <8>;
+	mediatek,hw-recovery-key = <1>;
+	mediatek,hw-factory-key = <0>;
+	status = "okay";
+};

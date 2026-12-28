@@ -1,0 +1,10 @@
+Device trees of the itel RS4 (S666LN) for the 6.12 kernel, as source since 2026-12-29. rs4/build-dtb.sh compiles them.
+
+mt6789-s666ln.dts          base tree (dtb in vendor_boot). MediaTek's mt6789.dts of kernel_device_modules-6.12 (GPL-2.0, as published
+                           in github.com/MotorolaMobilityLLC/kernel-kernel_device_modules-6.12) with the RS4's changes in place.
+                           The image it replaces was put together from Infinix's X6886 6.12 tree plus RS4 changes.
+                           Check: the compiled blob is BYTE-IDENTICAL to that image's (sha256 6a5477af8ad534c6..., 183,913 bytes).
+mt6789-s666ln-overlay.dts  board overlay (dtbo). itel published no source: made from the stock firmware's image (rev 28), whose
+                           labels and references are complete, with the three 6.12 changes its header lists.
+                           Check: base + overlay merged with fdtoverlay = the merged tree of the previous images: 1,127 nodes, 4,747
+                           properties, 592 labels, same order. The blob itself differs only in fragment and phandle numbers.

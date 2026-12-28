@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # rs4/assemble.sh -- turn the outputs of rs4/build-kernel.sh and rs4/build-modules.sh into the kernel-package layout of
-# github.com/riza220201/device_itel_S666LN-kernel (prebuilt/ + modules/vendor_boot + modules/vendor_dlkm), gated.
+# github.com/riza220201/device_itel_S666LN-kernel (prebuilt/ + dtb/ + dtbo.img + modules/vendor_boot + modules/vendor_dlkm),
+# gated. The device trees come from rs4/build-dtb.sh.
 #
 #   rs4/assemble.sh --kernel-out <rs4/build-kernel.sh --out> --mws <module workspace root, e.g. <dir>/kernel>
 #                   --out <package dir> [--python <python3>]
@@ -78,6 +79,8 @@ for part in vendor_boot vendor_dlkm; do
     : > "$OUT/modules/$part/modules.alias"; : > "$OUT/modules/$part/modules.softdep"
   fi
 done
+"$R/build-dtb.sh" --out "$OUT" --cpp "$MWS/prebuilts/clang/host/linux-x86/clang-r536225/bin/clang" \
+  --dtc "$(command -v dtc || echo "$MWS/prebuilts/kernel-build-tools/linux-x86/bin/dtc")"
 cp "$KOUT/Image.gz" "$KOUT/vmlinux.symvers" "$KOUT/kernel.config" "$OUT/prebuilt/"
 echo "== KMI gate"
 "$PY" "$R/kmi-gate.py" "$OUT/prebuilt/vmlinux.symvers" "$OUT/modules/vendor_boot" --release "${REL%%-*}-"
@@ -91,5 +94,6 @@ COMMIT="$(git -C "$SRC" rev-parse HEAD 2>/dev/null || echo unknown)"
   echo "sha256:"
   (cd "$OUT/prebuilt" && sha256sum Image.gz vmlinux.symvers kernel.config | sed 's/^/  /')
   (cd "$OUT/modules" && sha256sum vendor_dlkm/zram.ko vendor_dlkm/zsmalloc.ko | sed 's/^/  /')
+  (cd "$OUT" && sha256sum dtb/mt6789.dtb dtbo.img | sed 's/^/  /')
 } > "$OUT/prebuilt/IMPORTED"
 echo "== done: $OUT  ($(ls "$OUT/modules/vendor_boot"/*.ko | wc -l) vendor_boot + $(ls "$OUT/modules/vendor_dlkm"/*.ko | wc -l) vendor_dlkm)"

@@ -968,7 +968,7 @@ void mmevent_mrdump_buffer(unsigned long *vaddr, unsigned long *size)
 // ------------------------------- Driver Section ---------------------------------------------
 /* Debug FS begin */
 static struct dentry *g_p_debug_fs_dir;
-static struct dentry *g_p_debug_fs_buffer;
+static struct dentry *g_p_debug_fs_buffer __maybe_unused;
 
 static void process_dbg_cmd(char *cmd)
 {

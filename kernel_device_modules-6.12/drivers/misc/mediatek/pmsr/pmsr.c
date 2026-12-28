@@ -35,7 +35,7 @@
 struct scmi_tinysys_status rvalue;
 static struct scmi_tinysys_info_st *tinfo;
 static int scmi_apmcupm_id;
-static int pmsr_sspm_ready;
+static int pmsr_sspm_ready __maybe_unused;
 struct pmsr_tool_scmi_data pmsr_scmi_data;
 #elif IS_ENABLED(CONFIG_MTK_TINYSYS_SSPM_V2)
 struct pmsr_tool_ipi_data pmsr_ipi_data;
@@ -44,7 +44,7 @@ static int ipi_ack_data;
 
 static unsigned int timer_window_len;
 static struct pmsr_cfg cfg;
-static unsigned int window_len_pre;
+static unsigned int window_len_pre __maybe_unused;
 struct hrtimer pmsr_timer;
 
 static char *ch_name[] = {

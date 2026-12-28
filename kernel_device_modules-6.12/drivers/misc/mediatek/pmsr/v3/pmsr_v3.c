@@ -39,7 +39,7 @@
 #if IS_ENABLED(CONFIG_MTK_TINYSYS_SCMI)
 static struct scmi_tinysys_info_st *tinfo;
 static int scmi_apmcupm_id;
-static int pmsr_sspm_ready;
+static int pmsr_sspm_ready __maybe_unused;
 struct apmcupm_scmi_set_input pmsr_scmi_set_data;
 #endif
 

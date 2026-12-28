@@ -32,7 +32,7 @@
 struct scmi_tinysys_status rvalue;
 static struct scmi_tinysys_info_st *tinfo;
 static int scmi_apmcupm_id;
-static int pmsr_sspm_ready;
+static int pmsr_sspm_ready __maybe_unused;
 struct pmsr_tool_scmi_data pmsr_scmi_data;
 #endif
 

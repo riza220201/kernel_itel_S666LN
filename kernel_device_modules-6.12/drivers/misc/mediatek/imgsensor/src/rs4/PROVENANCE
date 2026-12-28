@@ -1,0 +1,20 @@
+Camera sensor drivers of the itel RS4 (S666LN), reconstructed as source on 2026-12-29.
+Until then imgsensor_isp6s.ko carried the stock 5.10 module's machine code for them, grafted in after the build.
+
+stock module   imgsensor_isp6s.ko, sha256 84622fe11eb0..., 5.10.237-android12-9, clang r416183b, Full LTO + CFI
+hi5022q        github.com/Addster09/mtk-kernel-modules-bsp-6.6 (MediaTek BSP, android15-6.6), commit 19550a701e,
+               drivers/misc/mediatek/imgsensor/src/common/v1/hi5022q_mipi_raw: hi5022q_mipiraw_Sensor.c/.h and
+               hi5022qmipi_Sensor_pdafotp.c (the latter unchanged)
+               RS4 values: checksum 0x053d607e, video mode 4096x3072 (donor 4096x2304), custom4 2040x1536 at 464 x 8904,
+               662.4 Mpixel/s, no mirroring, RAW_4CELL_Gr, one PDAF block for all modes with mirrored positions; the seven
+               register tables that differ are the stock module's (its init table is also realme's, byte for byte)
+gc08a8         github.com/physwizz/M075f-V-u1 (Samsung SM-M075F, 5.10), a0701cxtfrontgc08a8_mipi_raw, plus the OTP reader and
+               the 1632x1224 table of the MediaTek BSP's gc08a8_mipi_raw (commit above)
+               RS4 values: preview and high speed 1632x1224, slim video 1280x720 at 852 lines; gc08a8_read_region() answers
+               the camera_eeprom module's six queries; test pattern 5 = black; two register tables from the stock module
+gate           built with the stock compiler and config against the 5.10 tree, HI5022Q_CAPTURE_50MP=0:
+               32 of 32 functions identical (5,927 instructions, branch targets included), 45 jump tables, 69 data
+               objects (63,365 bytes) identical. The same result with this tree's kd_imgsensor headers instead of 5.10's:
+               the numbers and structures shared with the camera HAL are the stock ones. Damaged copies fail the gate.
+50 MP          HI5022Q_CAPTURE_50MP=1 (default): still capture = the custom3 mode. In every mode table of the driver it
+               returns the values of the 50 MP module of PixelOS Build 19 (checked per mode, not per byte).

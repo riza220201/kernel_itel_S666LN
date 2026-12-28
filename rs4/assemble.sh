@@ -3,28 +3,25 @@
 # github.com/riza220201/device_itel_S666LN-kernel (prebuilt/ + modules/vendor_boot + modules/vendor_dlkm), gated.
 #
 #   rs4/assemble.sh --kernel-out <rs4/build-kernel.sh --out> --mws <module workspace root, e.g. <dir>/kernel>
-#                   --out <package dir> [--stock-imgsensor <RS4 stock 5.10 imgsensor_isp6s.ko>] [--python <python3>]
+#                   --out <package dir> [--python <python3>]
 #
 # Module sources, per name in rs4/sets/<partition>.list:
 #   zram.ko, zsmalloc.ko   --kernel-out, as built (signed by THAT build: MODULE_SIG_PROTECT refuses them with any other
 #                          kernel, so they always ship with the same build's Image.gz)
 #   MediaTek modules       <mws>/out/rs4/KLEAF_OBJ/dist, then llvm-strip --strip-debug (the dist keeps DWARF)
 #   in-tree modules        MediaTek's base kernel target (bazel-bin/kernel_device_modules-6.12/mgk_64_k612.ack), stripped
-# imgsensor_isp6s.ko: the RS4's hi5022q / gc08a8 sensor code has no released C source; with --stock-imgsensor the stock
-# 5.10 module's routines are grafted in (rs4/patch-lts-camera.py, needs pyelftools). Without it the source-built module
-# ships and the RS4 cameras will not probe.
 # modules.load(.recovery) come from rs4/sets; modules.dep/alias/softdep are regenerated with depmod (kmod) in Android's
 # flat form (/lib/modules/<name>.ko, no comment lines). Then rs4/kmi-gate.py: vendor_boot against the kernel,
 # vendor_dlkm against the kernel + vendor_boot.
 set -euo pipefail
 SRC="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"; R="$SRC/rs4"
 die() { echo "ERROR: $*" >&2; exit 1; }
-KOUT=""; MWS=""; OUT=""; STOCK=""; PY=python3
+KOUT=""; MWS=""; OUT=""; PY=python3
 while [[ $# -gt 0 ]]; do
   case "$1" in --kernel-out) KOUT="$2"; shift ;; --mws) MWS="$2"; shift ;; --out) OUT="$2"; shift ;;
-    --stock-imgsensor) STOCK="$2"; shift ;; --python) PY="$2"; shift ;; *) die "unknown: $1" ;; esac; shift
+    --python) PY="$2"; shift ;; *) die "unknown: $1" ;; esac; shift
 done
-[[ -n "$KOUT" && -n "$MWS" && -n "$OUT" ]] || die "usage: --kernel-out <dir> --mws <dir> --out <dir> [--stock-imgsensor <ko>]"
+[[ -n "$KOUT" && -n "$MWS" && -n "$OUT" ]] || die "usage: --kernel-out <dir> --mws <dir> --out <dir>"
 for f in Image.gz vmlinux.symvers kernel.config zram.ko zsmalloc.ko; do [[ -f "$KOUT/$f" ]] || die "no $KOUT/$f"; done
 DIST="$MWS/out/rs4/KLEAF_OBJ/dist"; [[ -d "$DIST" ]] || die "no $DIST (run rs4/build-modules.sh)"
 INTREE=""
@@ -58,13 +55,10 @@ for part in vendor_boot vendor_dlkm; do
   done < "$R/sets/$part.list"
   tally "$part" $nk $nd $ni
 done
-if [[ -n "$STOCK" ]]; then
-  "$PY" "$R/patch-lts-camera.py" "$STOCK" "$OUT/modules/vendor_dlkm/imgsensor_isp6s.ko" "$OUT/.imgsensor.grafted" \
-    && mv -f "$OUT/.imgsensor.grafted" "$OUT/modules/vendor_dlkm/imgsensor_isp6s.ko" || die "camera graft failed"
-  echo "   imgsensor_isp6s.ko: RS4 5.10 sensor routines grafted"
-else
-  echo "   ⚠ no --stock-imgsensor: imgsensor_isp6s.ko ships without the RS4 sensor routines (cameras will not probe)"
-fi
+# the RS4's own sensor drivers must be in there (imgsensor/src/rs4): without them the cameras do not probe
+for t in HI5022Q_pdafotp gc08a8_camera_sensor; do
+  grep -qa "$t" "$OUT/modules/vendor_dlkm/imgsensor_isp6s.ko" || die "imgsensor_isp6s.ko has no $t: the RS4 sensor drivers are missing"
+done
 cp "$R/sets/vendor_boot.load" "$OUT/modules/vendor_boot/modules.load"
 cp "$R/sets/vendor_boot.load.recovery" "$OUT/modules/vendor_boot/modules.load.recovery"
 cp "$R/sets/vendor_dlkm.load" "$OUT/modules/vendor_dlkm/modules.load"

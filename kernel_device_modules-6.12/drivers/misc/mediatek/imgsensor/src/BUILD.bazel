@@ -44,6 +44,9 @@ define_mgk_ddk_ko(
         "common/v1_1/seninf.c",
     ] + [
         "rs4_imgsensor_project.c",
+        "rs4/hi5022q_mipi_raw/hi5022q_mipiraw_Sensor.c",
+        "rs4/hi5022q_mipi_raw/hi5022qmipi_Sensor_pdafotp.c",
+        "rs4/gc08a8_mipi_raw/gc08a8mipiraw_Sensor.c",
     ] + [
         "common/v1_1/n3d_fsync/n3d.c",
         "common/v1_1/n3d_fsync/n3d_clk.c",

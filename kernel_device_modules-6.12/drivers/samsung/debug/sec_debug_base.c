@@ -390,6 +390,15 @@ static void sec_dump_irq_info(void)
 
 void sec_debug_dump_info(struct pt_regs *regs)
 {
+	/*
+	 * Only sec_debug's probe allocates the register areas, and this board has
+	 * no Samsung debug device to probe. Saving into them faults inside the
+	 * crash handler, again and again, until the watchdog resets the phone.
+	 * Return, so that mrdump resets at once.
+	 */
+	if (!sec_aarch64_core_reg || !sec_aarch64_mmu_reg)
+		return;
+
 	if (is_console_locked())
 		console_unlock();
 

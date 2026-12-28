@@ -65,13 +65,11 @@ Key RS4 hardware ports included in `kernel_device_modules-6.12/` and
 - **Graphics, Video & Camera:** `MT6789` 45-OPP GPU frequency table (up to 1100 MHz with AVS),
   Mali `a16w_jm` `kbdev->v1` null guard, `mtk-vcodec` encoder VSI/codec-ID alignment, OCP81375
   dual-channel flashlight driver (`flashlights-ocp81375`), `camera_eeprom` 4-arg UAPI + RS4
-  `cam_cal_list`, and `imgsensor_isp6s` RS4 GPIO LDO / host ABI (`rs4_imgsensor_project.c`).
+  `cam_cal_list`, and `imgsensor_isp6s` RS4 GPIO LDO / power sequences (`rs4_imgsensor_project.c`).
 
-> **Note on camera sensor routines:** `kernel_device_modules-6.12/` contains the complete GPL
-> host and EEPROM C sources for `imgsensor_isp6s.ko` and `camera_eeprom.ko`. The prebuilt
-> `imgsensor_isp6s.ko` shipped in `device_itel_S666LN-kernel` additionally binary-grafts the RS4
-> 5.10 `hi5022q_mipi_raw` and `gc08a8_mipi_raw` sensor routines, for which no vendor C source was
-> released.
+Every shipped module is built from the sources in this tree. The last exception, the RS4's `hi5022q_mipi_raw` (rear) and
+`gc08a8_mipi_raw` (front) sensor drivers, is source as well since 2026-12-29: `imgsensor/src/rs4/`, with their origin and the
+comparison against the stock module in its `PROVENANCE`.
 
 Each out-of-tree subdirectory (`kernel_device_modules-6.12/`, `vendor/`, `build/`) carries an
 empty `.find-ignore` marker so Android's Soong/Kati finder ignores legacy MediaTek `Android.mk`
@@ -101,7 +99,7 @@ The kernel **and all 285 vendor modules** that ship in
 tree alone, plus public, pinned toolchain sources:
 
 ```bash
-rs4/build-all.sh --work <dir> [--stock-imgsensor <RS4 stock 5.10 imgsensor_isp6s.ko>] [--jobs N]
+rs4/build-all.sh --work <dir> [--jobs N]
 # -> <dir>/package/{prebuilt,modules/vendor_boot,modules/vendor_dlkm}, KMI-gated
 ```
 
@@ -111,19 +109,16 @@ rs4/build-all.sh --work <dir> [--stock-imgsensor <RS4 stock 5.10 imgsensor_isp6s
 | 2 | `rs4/fetch-neutron.sh` | Neutron clang `06092026` (sha256-pinned) + clang-r536225's libc++ and host runtimes + libclang 21 for Rust bindgen (Debian 13 packages, sha256-pinned) |
 | 3 | `rs4/build-kernel.sh` | `//common:kernel_aarch64` = `gki_defconfig` + `rs4_vanilla_defconfig` + brand → `Image.gz`, `vmlinux.symvers`, signed `zram.ko` / `zsmalloc.ko` |
 | 4 | `rs4/setup-modules-ws.sh` | MediaTek's module workspace: Kleaf `78aac6a9` + `rs4/kleaf-78aac6a9-mtk.patch`, ACK `1ad7be92b` + `rs4/kernel-6.12-gen5-lists.patch` (the GKI module lists MediaTek's rules expect), `bazel_common_rules` `9530bee`, `build.config` from `gen_build_config.py` |
-| 5 | `rs4/build-modules.sh` | `mgk_64_k612` `MODE=ack` against this kernel (618 modules) |
-| 6 | `rs4/assemble.sh` | the sets of `rs4/sets/` (strip `--strip-debug`), the camera graft, `modules.dep` / `.alias` / `.softdep` (depmod), `rs4/kmi-gate.py` |
+| 5 | `rs4/build-modules.sh` | `mgk_64_k612` `MODE=ack` against this kernel (621 modules), with the same Neutron clang as the kernel (`--clang`) |
+| 6 | `rs4/assemble.sh` | the sets of `rs4/sets/` (strip `--strip-debug`), `modules.dep` / `.alias` / `.softdep` (depmod), `rs4/kmi-gate.py` |
 
 Checked (Linux 6.12.119) against the package's `seventeen` binaries of PixelOS 17 Build 11, which were built
 before this script existed: `kernel.config` and
-`vmlinux.symvers` byte-identical; 270 modules byte-identical; `imgsensor_isp6s.ko` byte-identical after the graft; 12
+`vmlinux.symvers` byte-identical; 270 modules byte-identical; `imgsensor_isp6s.ko` byte-identical (then with grafted sensor code); 12
 in-tree modules identical except their `.BTF` (type ids relative to the base `vmlinux`, `CONFIG_MODULE_ALLOW_BTF_MISMATCH=y`);
 `zram.ko` / `zsmalloc.ko` identical except the signature, and `Image.gz` except build paths — each build signs with a
-fresh key, so those two modules always ship with the `Image.gz` of the same build.
-
-> **The one non-source input:** the RS4's `hi5022q` / `gc08a8` camera sensor routines have no released C source.
-> `--stock-imgsensor` grafts them from the stock 5.10 `imgsensor_isp6s.ko` (`rs4/patch-lts-camera.py`, needs
-> `pyelftools`); without it the source-built module ships and the RS4 cameras do not probe.
+fresh key, so those two modules always ship with the `Image.gz` of the same build. That check used clang-r536225 for the
+modules; since 6.12.123 they are built with Neutron.
 
 ## License
 

@@ -674,6 +674,10 @@ static int pmic_lvsys_parse_dt(struct device_node *lvsys_np)
 			np = lowbatpt_np;
 			thd_l = lowbat_node_thd_l;
 			thd_h = lowbat_node_thd_h;
+		} else {
+			np = lvsys_np;
+			thd_l = lvsys_node_thd_l;
+			thd_h = lvsys_node_thd_h;
 		}
 	}
 

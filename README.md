@@ -1,10 +1,10 @@
 # kernel_itel_S666LN
 
-Linux **6.12.121 LTS** (`android16-6.12-lts`, `KMI_GENERATION=7`) kernel and MediaTek/device
+Linux **6.12.123 LTS** (`android16-6.12-lts`, `KMI_GENERATION=7`) kernel and MediaTek/device
 module sources for the **itel RS4 (`S666LN`, MediaTek Helio G99 / `MT6789`)**, branch
 **`seventeen`** (Android 17 / PixelOS 17).
 
-- **Default branch (`seventeen`):** `6.12.121-Ujang-X-Hinojoburi` vanilla GKI kernel tree
+- **Default branch (`seventeen`):** `6.12.123-Ujang-X-Hinojoburi` vanilla GKI kernel tree
   plus the complete MediaTek and RS4 6.12 out-of-tree module sources.
 - **Legacy branch (`lineage-20.0`):** `5.10.260` GKI source retained untouched for Android 16
   ROM trees.
@@ -14,8 +14,8 @@ modifications).
 
 ## Base Kernel & In-Tree Patches
 
-- **Upstream base:** Android Common Kernel `android16-6.12-lts` commit `b03f040d415b`
-  (`Linux 6.12.121`, `KMI_GENERATION=7`).
+- **Upstream base:** Android Common Kernel `android16-6.12-lts` commit `c3107f4a076a`
+  (`Linux 6.12.123`, `KMI_GENERATION=7`).
 - **Config:** `arch/arm64/configs/s666ln_defconfig` (`gki_defconfig` + `rs4_vanilla_defconfig`
   + `CONFIG_LOCALVERSION="-Ujang-X-Hinojoburi"`, non-LTO `CONFIG_LTO_NONE=y`).
 - **KMI-preserving in-tree patch set (11 patches):**
@@ -39,7 +39,7 @@ modifications).
 
 ## Out-of-Tree MediaTek & RS4 Module Sources
 
-Alongside the Linux 6.12.121 root tree, this branch includes the MediaTek `MT6789` and itel RS4
+Alongside the Linux 6.12.123 root tree, this branch includes the MediaTek `MT6789` and itel RS4
 6.12 module sources built via Kleaf (`mgk_64_k612`, `MODE=ack`):
 
 | Path | Contents |

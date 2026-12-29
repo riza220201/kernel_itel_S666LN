@@ -5625,15 +5625,12 @@ vslice_found:
 #ifdef CONFIG_SCHED_BORE
 	if (static_branch_likely(&sched_bore_key) &&
 	    static_branch_unlikely(&sched_credit_key) &&
-	    entity_is_task(se) && (flags & ENQUEUE_WAKEUP)) {
+	    entity_is_task(se) && (flags & ENQUEUE_WAKEUP) &&
+	    !se->sched_delayed) {
 		u64 credit = bore_credit_ns(task_of(se));
 
-		if (credit) {
-			u64 vcredit = calc_delta_fair(credit, se);
-
-			if (se->deadline > vcredit)
-				se->deadline -= vcredit;
-		}
+		if (credit && se->deadline > credit)
+			se->deadline -= credit;
 	}
 #endif /* CONFIG_SCHED_BORE */
 	trace_android_rvh_place_entity(cfs_rq, se, flags, &vruntime);
@@ -7560,11 +7557,15 @@ static bool dequeue_task_fair(struct rq *rq, struct task_struct *p, int flags)
 #ifdef CONFIG_SCHED_BORE
 	struct cfs_rq *cfs_rq = cfs_rq_of(&p->se);
 	struct sched_entity *se = &p->se;
-	if ((flags & DEQUEUE_SLEEP) && entity_is_task(se)) {
+	if ((flags & DEQUEUE_SLEEP) && !(flags & DEQUEUE_DELAYED) &&
+	    entity_is_task(se)) {
 		if (cfs_rq->curr == se)
 			update_curr(cfs_rq);
 		bore_note_sleep(p, rq_clock(rq));
-		restart_burst_bore(p);
+		if (p->in_iowait ||
+		    !(READ_ONCE(p->__state) &
+		      (TASK_UNINTERRUPTIBLE | TASK_RTLOCK_WAIT)))
+			restart_burst_bore(p);
 	}
 #endif /* CONFIG_SCHED_BORE */
 	if (dequeue_entities(rq, &p->se, flags) < 0)
@@ -13745,7 +13746,7 @@ static void switched_to_fair(struct rq *rq, struct task_struct *p)
 
 	attach_task_cfs_rq(p);
 #ifdef CONFIG_SCHED_BORE
-	reset_task_bore(p);
+	set_load_weight(p, true);
 #endif /* CONFIG_SCHED_BORE */
 
 	set_task_max_allowed_capacity(p);

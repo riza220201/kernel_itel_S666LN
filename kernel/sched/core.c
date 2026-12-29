@@ -1565,8 +1565,12 @@ void set_load_weight(struct task_struct *p, bool update_load)
 		lw.weight = scale_load(WEIGHT_IDLEPRIO);
 		lw.inv_weight = WMULT_IDLEPRIO;
 	} else {
+#ifdef CONFIG_SCHED_BORE
+		load_weight_of_prio_bore(prio, &lw);
+#else /* !CONFIG_SCHED_BORE */
 		lw.weight = scale_load(sched_prio_to_weight[prio]);
 		lw.inv_weight = sched_prio_to_wmult[prio];
+#endif /* CONFIG_SCHED_BORE */
 	}
 
 	/*

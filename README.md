@@ -2,10 +2,11 @@
 
 Linux **6.12.123 LTS** (`android16-6.12-lts`, `KMI_GENERATION=7`) kernel and MediaTek/device
 module sources for the **itel RS4 (`S666LN`, MediaTek Helio G99 / `MT6789`)**, branch
-**`seventeen`** (Android 17 / PixelOS 17).
+**`synkaeon-1.0`** (Android 17 / Synkaeon 1.0).
 
-- **Default branch (`seventeen`):** `6.12.123-Ujang-X-Hinojoburi` vanilla GKI kernel tree
+- **Default branch (`synkaeon-1.0`):** `6.12.123-Ujang-X-Hinojoburi` vanilla GKI kernel tree
   plus the complete MediaTek and RS4 6.12 out-of-tree module sources.
+- **`seventeen`:** the same for PixelOS 17, on Linux 6.12.121.
 - **Legacy branch (`lineage-20.0`):** `5.10.260` GKI source retained untouched for Android 16
   ROM trees.
 
@@ -100,7 +101,7 @@ make -C kernel/itel/S666LN O=out/kernel ARCH=arm64 LLVM=1 LLVM_IAS=1 s666ln_defc
 ### Everything From This Repository (`rs4/`)
 
 The kernel **and all 285 vendor modules** that ship in
-[`device_itel_S666LN-kernel`](https://github.com/riza220201/device_itel_S666LN-kernel) (`seventeen`) build from this
+[`device_itel_S666LN-kernel`](https://github.com/riza220201/device_itel_S666LN-kernel) (`synkaeon-1.0`) build from this
 tree alone, plus public, pinned toolchain sources:
 
 ```bash

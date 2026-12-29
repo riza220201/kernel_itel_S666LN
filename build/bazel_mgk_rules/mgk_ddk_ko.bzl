@@ -59,6 +59,13 @@ def define_mgk_ddk_ko(
                             else:
                                 real_copts.append(opt)
 
+                # clang 23+: file-scope variables that are only written. The kernel disables the function-scope twin of
+                # this warning; many modules here add -Wall -Werror after the kernel's flags, so it has to come last.
+                # Modules without copts keep none: they have no -Wall, and three of them list a header twice, which Kleaf
+                # only accepts while there is nothing to expand.
+                if real_copts:
+                    real_copts += ["-Wno-unknown-warning-option", "-Wno-unused-but-set-global"]
+
                 if module_type != "sub":
                     if module_type != "main":
                         ddk_module(

@@ -21,10 +21,11 @@ modifications).
 - **KMI-preserving in-tree patch set (11 patches):**
   - GKI module export protection adjustment for vendor modules and Clang DWARF CRC fix for
     `net_ns_type_operations`.
-  - **BORE 7.0.1r2** burst-oriented EEVDF scheduler (per-task state packed in `task_struct`
+  - **BORE 7.0.6** burst-oriented EEVDF scheduler (per-task state packed in `task_struct`
     `ANDROID_KABI_RESERVE` slots).
   - Mainline **`ntsync`** (`/dev/ntsync`).
-  - **Reflex 0.4.0** cpufreq governor (`CONFIG_CPU_FREQ_GOV_REFLEX=y`, selectable at runtime).
+  - **Reflex 0.4.0** cpufreq governor (`CONFIG_CPU_FREQ_DEFAULT_GOV_REFLEX=y`, the built-in default;
+    the others stay selectable at runtime).
   - **`s666ln_balance`** boot boost, touch floor, and screen-off cap via `freq_qos`.
   - **ADIOS 4.0.0-rc1** I/O scheduler (compiled in; default stays `mq-deadline`).
   - **Kcompressd 0.5** (`CONFIG_KCOMPRESSD=y`) and **le9uo 1.15** (compiled in dormant).
